@@ -4,6 +4,7 @@
         <li><a href="#problem">Why</a></li>
         <li><a href="#endpoints">Endpoints</a></li>
         <li><a href="#integrate">Integrate</a></li>
+        <li><a href="#scope">Scope</a></li>
         <li><a href="#faq">FAQ</a></li>
     </ul>
     <a href="#endpoints" class="nav-badge">Free &amp; Open</a>
@@ -16,6 +17,7 @@
     <a href="#problem">Why this API</a>
     <a href="#endpoints">Endpoints</a>
     <a href="#integrate">Integration Guide</a>
+    <a href="#scope">Scope & Limits</a>
     <a href="#faq">FAQ</a>
-    <a href="#endpoints" class="btn-primary" style="color: black">View Docs ↓</a>
+    <a href="#endpoints" class="m-badge">View Docs ↓</a>
 </div>

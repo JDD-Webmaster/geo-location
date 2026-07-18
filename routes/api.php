@@ -1,27 +1,8 @@
 <?php
 
+use App\Http\Controllers\GeoController;
 use App\Http\Controllers\RegionController;
 use Illuminate\Support\Facades\Route;
-
-/*
-|--------------------------------------------------------------------------
-| Nigeria Locations API — v1
-|--------------------------------------------------------------------------
-|
-| Base URL: /api/v1
-|
-| Endpoints:
-|   GET  /states                        – All states (optional ?geo_zone=SW)
-|   GET  /states/{slug}                 – Single state detail
-|   GET  /states/{slug}/lgas            – All LGAs for a state
-|   GET  /lgas                          – All LGAs (optional ?state=Lagos)
-|   GET  /lgas/search?q=aba             – Fuzzy LGA search
-|   GET  /geo-zones                     – All 6 geopolitical zones
-|   GET  /geo-zones/{zone}/states       – States in a zone (NC/NE/NW/SE/SS/SW)
-|   GET  /postal-codes/lookup?code=xxx  – Reverse postal code lookup
-|   GET  /nearby?lat=x&lng=y&radius=50  – Haversine proximity search
-|
-*/
 
 Route::prefix('v1')->group(function () {
 
@@ -43,4 +24,51 @@ Route::prefix('v1')->group(function () {
 
     // Proximity
     Route::get('/nearby', [RegionController::class, 'nearby']);
+
+
+
+
+
+    // ── GEOCODING ──────────────────────────────────────────────────────────────
+
+    // Reverse geocode: lat/lng → address + LGA + state
+    Route::get('/geocode/reverse', [GeoController::class, 'reverse']);
+
+    // Forward geocode / autocomplete: text → Nigerian addresses
+    Route::get('/geocode/search', [GeoController::class, 'search']);
+
+    // Batch reverse geocode: up to 20 coords at once (local DB only)
+    Route::post('/geocode/batch', [GeoController::class, 'batchReverse']);
+
+    // Validate if coordinates are inside Nigeria
+    Route::get('/geocode/validate', [GeoController::class, 'validateCoordinates']);
+
+    // ── ROUTING ────────────────────────────────────────────────────────────────
+
+    // Route between two coordinates (OSRM: polyline + steps + duration)
+    Route::get('/route', [GeoController::class, 'route']);
+
+    // Route between two LGAs by slug
+    Route::get('/route/lgas', [GeoController::class, 'routeLgas']);
+
+    // ── DISTANCE ───────────────────────────────────────────────────────────────
+
+    // Straight-line Haversine distance (no external API)
+    Route::get('/distance', [GeoController::class, 'distance']);
+
+    // Distance matrix: many origins × many destinations
+    Route::post('/distance/matrix', [GeoController::class, 'distanceMatrix']);
+
+    // ── BOUNDS & NEARBY ────────────────────────────────────────────────────────
+
+    // State bounding box + center (for map camera fly-to)
+    Route::get('/states/{slug}/bounds', [GeoController::class, 'stateBounds']);
+
+    // LGA bounding box + center
+    Route::get('/lgas/{slug}/bounds', [GeoController::class, 'lgaBounds']);
+
+    // LGAs near a given LGA
+    Route::get('/lgas/{slug}/nearby-lgas', [GeoController::class, 'nearbyLgas']);
+
+
 });

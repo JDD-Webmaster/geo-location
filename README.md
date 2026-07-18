@@ -1,47 +1,128 @@
 # Nigeria Locations API
 
-A free, open Laravel API providing Nigerian states, LGAs, geo-coordinates,
-postal codes, geopolitical zones, and proximity search for Nigerian developers.
+A free, open Laravel API providing structured Nigerian geo-data for developers —
+states, LGAs, coordinates, postal codes, geopolitical zones, geocoding, routing,
+and proximity search. No API key. No cost. No nonsense.
+
+**Live:** [https://nigeria.jamiuadewaleyusuf.com](https://nigeria.jamiuadewaleyusuf.com)
+**Base URL:** `https://nigeria.jamiuadewaleyusuf.com/api/v1`
+
+---
+
+## What this solves
+
+Every Nigerian developer building a product eventually hits the same set of problems:
+
+- Hardcoded state/LGA arrays copied between projects with inconsistent spelling
+- No coordinates when map features land on the roadmap
+- No NIPOST postal codes for KYC and courier integrations
+- Google Maps bills draining the budget before the product reaches scale
+- No structured geopolitical zone grouping for analytics and reporting
+
+This API solves all of them once, correctly, and shares the solution.
 
 ---
 
 ## Stack
 
-- Laravel 12
-- MySQL (or SQLite for local dev)
-- No external API dependencies — fully self-hosted
+- **Laravel 12**
+- **MySQL** (or SQLite for local dev)
+- **Nominatim** (OpenStreetMap) — geocoding and address search, cached 24h
+- **OSRM** (Open Source Routing Machine) — road routing and polylines, cached 30min
+- All external calls have local DB fallbacks — the API never returns a 500 if they go down
+
+---
+
+## Data Coverage
+
+| Data | Coverage |
+|------|----------|
+| States | All 36 + FCT (37 total) |
+| LGAs | ~774 across all states |
+| Coordinates (States) | ✅ All — centroid lat/lng |
+| Coordinates (LGAs) | ✅ All — centroid of headquarters town |
+| Postal Codes | ✅ All LGAs — NIPOST 6-digit format |
+| Geopolitical Zones | ✅ All 6 — NC, NE, NW, SE, SS, SW |
+| ISO Codes | ✅ ISO 3166-2:NG for all states |
+| State Capitals | ✅ All |
+
+**Data sources:**
+- State/LGA names: Nigerian Federal Government official classification
+- Coordinates: GeoNames + OpenStreetMap centroids
+- Postal codes: NIPOST official 6-digit format
+- ISO codes: ISO 3166-2:NG
+- Geopolitical zones: Federal Government standard classification
 
 ---
 
 ## Setup
 
 ```bash
-# 1. Copy files into your Laravel project (or use as standalone)
-composer install
+# 1. Clone
+git clone https://github.com/YOUR_USERNAME/nigeria-locations-api.git
+cd nigeria-locations-api
 
-# 2. Configure .env
-DB_CONNECTION=mysql
-DB_DATABASE=nigeria_locations
-DB_USERNAME=root
-DB_PASSWORD=
+# 2. Install dependencies
+composer install --no-dev --optimize-autoloader
 
-# 3. Run migrations
+# 3. Configure environment
+cp .env.example .env
+
+# Edit .env:
+# DB_CONNECTION=mysql
+# DB_DATABASE=nigeria_locations
+# DB_USERNAME=your_user
+# DB_PASSWORD=your_password
+# APP_URL=https://your-domain.com
+# CACHE_DRIVER=file   # or redis
+
+# 4. Generate key
+php artisan key:generate
+
+# 5. Run migrations
 php artisan migrate
 
-# 4. Seed (takes ~10-20 seconds)
+# 6. Seed all data (~15-30 seconds)
 php artisan db:seed
 
-# 5. Start server
+# 7. Verify
+php artisan tinker --execute="echo 'States: '.App\Models\State::count().' | LGAs: '.App\Models\Lga::count();"
+# Expected: States: 37 | LGAs: ~774
+
+# 8. Cache for production
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+
+# 9. Start
 php artisan serve
 ```
 
 ---
 
+## API Reference
 
-### Base URL
+### Response Envelope
 
-```text
-https://nigeria.jamiuadewaleyusuf.com/api/v1
+All endpoints return the same consistent structure:
+
+```json
+{
+  "status": "success",
+  "data": { },
+  "meta": { "total": 37 }
+}
+```
+
+Errors:
+```json
+{
+  "status": "error",
+  "message": "State not found"
+}
+```
+
+**HTTP codes:** `200` Success · `404` Not found · `422` Validation error
+
+**Slug resolution:** All `{slug}` parameters accept the slug (`lagos`), the state name (`Lagos`), or the ISO code (`NG-LA`). Case-insensitive.
 
 ---
 
@@ -49,33 +130,35 @@ https://nigeria.jamiuadewaleyusuf.com/api/v1
 
 #### `GET /api/v1/states`
 
-List all 36 states + FCT.
+All 37 states + FCT with full geo data.
 
-**Query params:**
-| Param | Type | Description |
-|-------|------|-------------|
-| `geo_zone` | string | Filter by zone code (`SW`, `SE`, `NC`, `NE`, `NW`, `SS`) |
+| Param | Type | Required | Description |
+|-------|------|----------|-------------|
+| `geo_zone` | string | optional | Filter by zone: `NC` `NE` `NW` `SE` `SS` `SW` |
 
-**Example response:**
+```bash
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/states?geo_zone=SW"
+```
+
 ```json
 {
   "status": "success",
   "data": [
     {
-      "id": 1,
-      "name": "Abia",
-      "slug": "abia",
-      "capital": "Umuahia",
-      "geo_zone": "SE",
-      "geo_zone_full": "South East",
-      "iso_code": "NG-AB",
+      "id": 25,
+      "name": "Lagos",
+      "slug": "lagos",
+      "capital": "Ikeja",
+      "geo_zone": "SW",
+      "geo_zone_full": "South West",
+      "iso_code": "NG-LA",
       "country_code": "NG",
-      "coordinates": { "lat": 5.4527, "lng": 7.5248 },
-      "postal_prefix": "450",
-      "lga_count": 17
+      "coordinates": { "lat": 6.5244, "lng": 3.3792 },
+      "postal_prefix": "100",
+      "lga_count": 20
     }
   ],
-  "meta": { "total": 37 }
+  "meta": { "total": 6 }
 }
 ```
 
@@ -83,15 +166,23 @@ List all 36 states + FCT.
 
 #### `GET /api/v1/states/{slug}`
 
-Single state detail. Accepts slug (`lagos`), name (`Lagos`), or ISO code (`NG-LA`).
+Single state detail. Accepts slug, name, or ISO code.
+
+```bash
+curl https://nigeria.jamiuadewaleyusuf.com/api/v1/states/lagos
+curl https://nigeria.jamiuadewaleyusuf.com/api/v1/states/Lagos     # also works
+curl https://nigeria.jamiuadewaleyusuf.com/api/v1/states/NG-LA     # also works
+```
 
 ---
 
 #### `GET /api/v1/states/{slug}/lgas`
 
-All LGAs for a state. Returns state detail + LGA list.
+All LGAs for a state, ordered alphabetically. Includes state summary in `meta`.
 
-**Example:** `GET /api/v1/states/lagos/lgas`
+```bash
+curl https://nigeria.jamiuadewaleyusuf.com/api/v1/states/rivers/lgas
+```
 
 ```json
 {
@@ -99,18 +190,42 @@ All LGAs for a state. Returns state detail + LGA list.
   "data": [
     {
       "id": 1,
-      "name": "Agege",
-      "slug": "agege",
-      "state": "Lagos",
-      "state_slug": "lagos",
+      "name": "Port Harcourt",
+      "slug": "port-harcourt",
+      "state": "Rivers",
+      "state_slug": "rivers",
       "country_code": "NG",
-      "coordinates": { "lat": 6.6167, "lng": 3.3167 },
-      "postal_code": "100283"
+      "coordinates": { "lat": 4.8156, "lng": 7.0498 },
+      "postal_code": "500001"
     }
   ],
   "meta": {
-    "state": { "name": "Lagos", "capital": "Ikeja", ... },
-    "total": 20
+    "state": { "name": "Rivers", "capital": "Port Harcourt" },
+    "total": 23
+  }
+}
+```
+
+---
+
+#### `GET /api/v1/states/{slug}/bounds`
+
+Geographic bounding box and center point for a state. Use to fly a map camera
+to fit a full state on screen.
+
+```bash
+curl https://nigeria.jamiuadewaleyusuf.com/api/v1/states/lagos/bounds
+```
+
+```json
+{
+  "status": "success",
+  "data": {
+    "state": "Lagos",
+    "south": 6.3934, "north": 6.7022,
+    "west": 3.0982,  "east": 3.7297,
+    "center": { "lat": 6.5244, "lng": 3.3792 },
+    "source": "nominatim"
   }
 }
 ```
@@ -121,24 +236,57 @@ All LGAs for a state. Returns state detail + LGA list.
 
 #### `GET /api/v1/lgas`
 
-All LGAs nationwide.
+All ~774 LGAs nationwide.
 
-**Query params:**
-| Param | Type | Description |
-|-------|------|-------------|
-| `state` | string | Filter by state slug or name |
+| Param | Type | Required | Description |
+|-------|------|----------|-------------|
+| `state` | string | optional | Filter by state slug or name |
+
+```bash
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/lgas?state=kano"
+```
 
 ---
 
-#### `GET /api/v1/lgas/search?q=aba`
+#### `GET /api/v1/lgas/search`
 
-Fuzzy name search across all LGAs.
+Fuzzy `LIKE` search on LGA name.
 
-**Query params:**
-| Param | Type | Description |
-|-------|------|-------------|
-| `q` | string (required) | Search term, min 2 chars |
-| `state` | string | Narrow to a specific state |
+| Param | Type | Required | Description |
+|-------|------|----------|-------------|
+| `q` | string | required | Search term, min 2 chars |
+| `state` | string | optional | Scope to a single state |
+
+```bash
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/lgas/search?q=aba&state=abia"
+```
+
+---
+
+#### `GET /api/v1/lgas/{slug}/bounds`
+
+Approximate bounding box (±0.3° around centroid) for an LGA. Purely local,
+no external call.
+
+```bash
+curl https://nigeria.jamiuadewaleyusuf.com/api/v1/lgas/ikeja/bounds
+```
+
+---
+
+#### `GET /api/v1/lgas/{slug}/nearby-lgas`
+
+LGAs within a radius of a given LGA, sorted by distance. Convenience wrapper
+around the Haversine query — no raw coordinates needed.
+
+| Param | Type | Required | Default | Description |
+|-------|------|----------|---------|-------------|
+| `radius` | float | optional | 50 | km, max 500 |
+| `limit` | int | optional | 10 | max 50 |
+
+```bash
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/lgas/ikeja/nearby-lgas?radius=30&limit=5"
+```
 
 ---
 
@@ -148,54 +296,90 @@ Fuzzy name search across all LGAs.
 
 All 6 geopolitical zones with their states grouped.
 
+```bash
+curl https://nigeria.jamiuadewaleyusuf.com/api/v1/geo-zones
+```
+
+```json
+{
+  "status": "success",
+  "data": [
+    {
+      "zone": "NC",
+      "zone_full": "North Central",
+      "state_count": 7,
+      "states": [ ]
+    }
+  ],
+  "meta": { "total_zones": 6 }
+}
+```
+
+---
+
 #### `GET /api/v1/geo-zones/{zone}/states`
 
-States in a zone. Accepts short (`SW`) or full name (`South West`).
+States in a specific zone. Accepts short form (`SW`) or full name (`South West`).
 
-**Valid zones:** `NC`, `NE`, `NW`, `SE`, `SS`, `SW`
+**Valid zones:** `NC` · `NE` · `NW` · `SE` · `SS` · `SW`
+
+```bash
+curl https://nigeria.jamiuadewaleyusuf.com/api/v1/geo-zones/SW/states
+curl https://nigeria.jamiuadewaleyusuf.com/api/v1/geo-zones/South%20West/states
+```
 
 ---
 
 ### Postal Codes
 
-#### `GET /api/v1/postal-codes/lookup?code=100283`
+#### `GET /api/v1/postal-codes/lookup`
 
-Reverse lookup: postal code → LGA + state.
+Reverse lookup: postal code → LGA + state. Tries exact LGA match first,
+falls back to state-level prefix match (first 3 digits).
 
-- Tries exact LGA match first.
-- Falls back to state-level prefix match (first 3 digits).
+| Param | Type | Required | Description |
+|-------|------|----------|-------------|
+| `code` | string | required | NIPOST postal code, 3–10 digits |
 
-**Example:** `GET /api/v1/postal-codes/lookup?code=100283`
+```bash
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/postal-codes/lookup?code=100283"
+```
 
 ```json
 {
   "status": "success",
   "data": {
     "postal_code": "100283",
-    "lga": { "name": "Agege", "state": "Lagos", ... },
-    "state": { "name": "Lagos", "capital": "Ikeja", ... }
+    "lga": {
+      "name": "Agege",
+      "state": "Lagos",
+      "coordinates": { "lat": 6.6167, "lng": 3.3167 }
+    },
+    "state": { "name": "Lagos", "capital": "Ikeja" }
   }
 }
 ```
 
 ---
 
-### Proximity Search (Haversine)
+### Proximity Search
 
 #### `GET /api/v1/nearby`
 
-Find nearby LGAs or states within a radius using Haversine formula.
+Find nearby LGAs or states within a radius using the Haversine formula.
+100% local DB query — no external API, no rate limit.
 
-**Query params:**
-| Param | Type | Default | Description |
-|-------|------|---------|-------------|
-| `lat` | float (required) | — | Latitude |
-| `lng` | float (required) | — | Longitude |
-| `radius` | float | 100 | Radius in km (max 500) |
-| `limit` | int | 10 | Max results (max 50) |
-| `type` | string | `lga` | `lga` or `state` |
+| Param | Type | Required | Default | Description |
+|-------|------|----------|---------|-------------|
+| `lat` | float | required | — | Latitude |
+| `lng` | float | required | — | Longitude |
+| `radius` | float | optional | 100 | km, max 500 |
+| `limit` | int | optional | 10 | max 50 |
+| `type` | string | optional | `lga` | `lga` or `state` |
 
-**Example:** `GET /api/v1/nearby?lat=6.45&lng=3.39&radius=30&limit=5`
+```bash
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/nearby?lat=6.45&lng=3.39&radius=30&limit=5"
+```
 
 ```json
 {
@@ -219,53 +403,439 @@ Find nearby LGAs or states within a radius using Haversine formula.
 
 ---
 
-## Data Coverage
+### Geocoding
 
-| Data Point | Coverage |
-|------------|----------|
-| States | All 36 + FCT |
-| LGAs | ~774 across all states |
-| Coordinates (States) | ✅ All |
-| Coordinates (LGAs) | ✅ All (centroid of major town) |
-| Postal Codes | ✅ All LGAs (NIPOST format) |
-| Geo Zones | ✅ All 6 zones |
-| ISO Codes | ✅ ISO 3166-2:NG |
-| State Capitals | ✅ All |
+#### `GET /api/v1/geocode/reverse`
 
----
+lat/lng → full address + LGA + state. Calls Nominatim (OpenStreetMap), then
+enriches with local DB. Cached 24h per coordinate. Falls back to nearest LGA
+from local DB if Nominatim is unavailable.
 
-## Response Envelope
+| Param | Type | Required |
+|-------|------|----------|
+| `lat` | float | required |
+| `lng` | float | required |
 
-All responses follow this structure:
+```bash
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/geocode/reverse?lat=6.45&lng=3.39"
+```
 
 ```json
 {
-  "status": "success | error",
-  "data": { ... },
-  "meta": { ... }
+  "status": "success",
+  "data": {
+    "full_address": "Allen Avenue, Ikeja, Lagos, Nigeria",
+    "coordinates": { "lat": 6.45, "lng": 3.39 },
+    "address_parts": {
+      "road": "Allen Avenue",
+      "suburb": "Ikeja",
+      "city": "Lagos",
+      "postcode": "100281"
+    },
+    "lga": { "name": "Ikeja", "postal_code": "100281" },
+    "state": { "name": "Lagos", "geo_zone": "SW" },
+    "source": "nominatim+local"
+  }
 }
 ```
 
-Errors return HTTP 404 with:
+**Replaces:** Google Geocoding API (reverse)
+
+---
+
+#### `GET /api/v1/geocode/search`
+
+Text query → matching Nigerian addresses with coordinates. Use for autocomplete
+fields and location pickers. Queries Nominatim constrained to Nigeria.
+Cached 1h.
+
+| Param | Type | Required | Description |
+|-------|------|----------|-------------|
+| `q` | string | required | Min 3 chars |
+| `limit` | int | optional | Max 10, default 8 |
+
+```bash
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/geocode/search?q=Victoria+Island+Lagos&limit=5"
+```
+
+**Replaces:** Google Places Autocomplete API
+
+---
+
+#### `POST /api/v1/geocode/batch`
+
+Reverse geocode up to 20 coordinates in one request using the local DB only.
+No Nominatim calls, no rate limit. Returns nearest LGA + state for each point.
+Use for bulk GPS log processing and analytics pipelines.
+
+```bash
+curl -X POST https://nigeria.jamiuadewaleyusuf.com/api/v1/geocode/batch \
+  -H "Content-Type: application/json" \
+  -d '{
+    "points": [
+      { "lat": 6.45, "lng": 3.39 },
+      { "lat": 9.07, "lng": 7.39 }
+    ]
+  }'
+```
+
+---
+
+#### `GET /api/v1/geocode/validate`
+
+Check if coordinates are valid and inside Nigeria. Returns nearest LGA
+if inside the Nigerian bounding box.
+
+```bash
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/geocode/validate?lat=6.45&lng=3.39"
+```
+
 ```json
 {
-  "status": "error",
-  "message": "State not found"
+  "status": "success",
+  "data": {
+    "lat": 6.45, "lng": 3.39,
+    "valid": true, "in_nigeria": true,
+    "nearest_lga": { "name": "Ikeja", "state": "Lagos", "distance_km": 2.3 }
+  }
 }
 ```
 
 ---
 
-## Use Cases
+### Routing & Distance
 
-- Address form dropdowns (state → LGA → postal code)
-- Delivery radius calculations
-- Location-based filtering
-- Postal code validation
-- Geopolitical zone analytics
+#### `GET /api/v1/route`
+
+Road route between two coordinates. Returns distance (km), duration (minutes),
+Leaflet-ready polyline, and turn-by-turn steps. Powered by OSRM. Cached 30min.
+Falls back to Haversine straight-line if OSRM is unavailable.
+
+| Param | Type | Required | Default | Description |
+|-------|------|----------|---------|-------------|
+| `from_lat` | float | required | — | Origin latitude |
+| `from_lng` | float | required | — | Origin longitude |
+| `to_lat` | float | required | — | Destination latitude |
+| `to_lng` | float | required | — | Destination longitude |
+| `profile` | string | optional | `driving` | `driving` · `walking` · `cycling` |
+
+```bash
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/route?from_lat=6.45&from_lng=3.39&to_lat=9.07&to_lng=7.39"
+```
+
+```json
+{
+  "status": "success",
+  "data": {
+    "distance_km": 487.3,
+    "duration_minutes": 365,
+    "duration_text": "6 hr 5 mins",
+    "profile": "driving",
+    "polyline": [[6.45, 3.39], [6.48, 3.41]],
+    "steps": [
+      {
+        "instruction": "turn right",
+        "name": "Allen Avenue",
+        "distance_km": 0.8,
+        "duration_min": 3
+      }
+    ],
+    "source": "osrm"
+  }
+}
+```
+
+**Replaces:** Google Directions API (without real-time traffic)
+
+---
+
+#### `GET /api/v1/route/lgas`
+
+Same as `/route` but accepts LGA slugs instead of raw coordinates.
+Looks up centroid coordinates from the local DB.
+
+| Param | Type | Required | Description |
+|-------|------|----------|-------------|
+| `from` | string | required | Origin LGA slug |
+| `to` | string | required | Destination LGA slug |
+| `profile` | string | optional | `driving` · `walking` · `cycling` |
+
+```bash
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/route/lgas?from=ikeja&to=lekki&profile=driving"
+```
+
+---
+
+#### `GET /api/v1/distance`
+
+Straight-line (Haversine) distance between two coordinates. No external API call.
+Instant response. Includes rough duration estimate at 40km/h average.
+
+| Param | Type | Required |
+|-------|------|----------|
+| `from_lat` · `from_lng` | float | required |
+| `to_lat` · `to_lng` | float | required |
+
+```bash
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/distance?from_lat=6.45&from_lng=3.39&to_lat=9.07&to_lng=7.39"
+```
+
+```json
+{
+  "status": "success",
+  "data": {
+    "distance_km": 418.2,
+    "duration_minutes": 627,
+    "duration_text": "10 hr 27 mins",
+    "note": "Straight-line estimate. Road distance will be longer.",
+    "source": "haversine"
+  }
+}
+```
+
+---
+
+#### `POST /api/v1/distance/matrix`
+
+Straight-line distances between multiple origins and destinations. Returns all
+pairs sorted by distance. Max 10 × 10 = 100 pairs per request.
+
+Use for nearest-warehouse, nearest-agent, and multi-stop logistics planning.
+
+```bash
+curl -X POST https://nigeria.jamiuadewaleyusuf.com/api/v1/distance/matrix \
+  -H "Content-Type: application/json" \
+  -d '{
+    "origins": [
+      { "lat": 6.45, "lng": 3.39, "label": "Warehouse Lagos" }
+    ],
+    "destinations": [
+      { "lat": 9.07, "lng": 7.39, "label": "Customer Abuja" },
+      { "lat": 4.81, "lng": 7.04, "label": "Customer PH" }
+    ]
+  }'
+```
+
+---
+
+## Complete Endpoint List
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/states` | All states (optional `?geo_zone=`) |
+| GET | `/states/{slug}` | Single state |
+| GET | `/states/{slug}/lgas` | LGAs for a state |
+| GET | `/states/{slug}/bounds` | State bounding box + center |
+| GET | `/lgas` | All LGAs (optional `?state=`) |
+| GET | `/lgas/search` | Fuzzy LGA name search |
+| GET | `/lgas/{slug}/bounds` | LGA bounding box + center |
+| GET | `/lgas/{slug}/nearby-lgas` | Surrounding LGAs by distance |
+| GET | `/geo-zones` | All 6 geopolitical zones |
+| GET | `/geo-zones/{zone}/states` | States in a zone |
+| GET | `/postal-codes/lookup` | Postal code → LGA + state |
+| GET | `/nearby` | LGAs/states within radius (Haversine) |
+| GET | `/geocode/reverse` | lat/lng → address + LGA + state |
+| GET | `/geocode/search` | Text → Nigerian addresses (autocomplete) |
+| POST | `/geocode/batch` | Bulk reverse geocode up to 20 coords |
+| GET | `/geocode/validate` | Check if coords are inside Nigeria |
+| GET | `/route` | Road route — polyline, distance, duration, steps |
+| GET | `/route/lgas` | Route between two LGAs by slug |
+| GET | `/distance` | Straight-line Haversine distance |
+| POST | `/distance/matrix` | Many origins × many destinations |
+
+---
+
+## Free Alternatives to Google Maps
+
+This API, combined with free tools, covers the full Google Maps feature set
+for most Nigerian products:
+
+| Google API | Free replacement |
+|------------|-----------------|
+| Maps JavaScript API | Leaflet.js + OpenStreetMap tiles |
+| Places Autocomplete | This API `/geocode/search` |
+| Geocoding API (reverse) | This API `/geocode/reverse` |
+| Directions API | This API `/route` via OSRM |
+| Distance Matrix API | This API `/distance/matrix` |
+| Maps Embed API | Leaflet.js embed |
+
+**What has no free equivalent:** Real-time traffic data, Street View,
+business/POI listings, consumer voice navigation.
+
+---
+
+## Caching Strategy
+
+| Data | Cache Duration | Why |
+|------|---------------|-----|
+| States/LGAs list | 1 hour | Changes almost never |
+| Reverse geocode | 24 hours | Addresses don't move |
+| Forward search | 1 hour | Repeated queries are common |
+| Route | 30 minutes | Roads don't change hourly |
+| State bounds | 24 hours | Fixed geography |
+
+Cache driver is set in `.env` — `file` for simple setups, `redis` for production.
+
+---
+
+## Fallback Chain
+
+Every external dependency has a local fallback:
+
+```
+Nominatim unavailable?
+  → Return nearest LGA from local DB, labelled source: "local-fallback"
+
+OSRM unavailable?
+  → Return straight-line Haversine estimate, labelled source: "haversine"
+
+Both unavailable?
+  → All 12 original endpoints (states, LGAs, zones, postal, nearby, bounds)
+    work perfectly — they are 100% local DB queries
+```
+
+---
+
+## Integration Examples
+
+### JavaScript
+
+```js
+const BASE = 'https://nigeria.jamiuadewaleyusuf.com/api/v1';
+
+const states  = await fetch(`${BASE}/states`).then(r => r.json());
+const lgas    = await fetch(`${BASE}/states/lagos/lgas`).then(r => r.json());
+const geo     = await fetch(`${BASE}/geocode/reverse?lat=6.45&lng=3.39`).then(r => r.json());
+const route   = await fetch(`${BASE}/route?from_lat=6.45&from_lng=3.39&to_lat=9.07&to_lng=7.39`).then(r => r.json());
+const nearby  = await fetch(`${BASE}/nearby?lat=6.45&lng=3.39&radius=50`).then(r => r.json());
+```
+
+### PHP / Laravel
+
+```php
+use Illuminate\Support\Facades\Http;
+
+$base = 'https://nigeria.jamiuadewaleyusuf.com/api/v1';
+
+$states = Http::get("{$base}/states")->json('data');
+$lgas   = Http::get("{$base}/states/lagos/lgas")->json('data');
+$geo    = Http::get("{$base}/geocode/reverse", ['lat' => 6.45, 'lng' => 3.39])->json('data');
+$route  = Http::get("{$base}/route", [
+    'from_lat' => 6.45, 'from_lng' => 3.39,
+    'to_lat'   => 9.07, 'to_lng'   => 7.39,
+])->json('data');
+```
+
+### Python
+
+```python
+import requests
+
+BASE = 'https://nigeria.jamiuadewaleyusuf.com/api/v1'
+
+states = requests.get(f'{BASE}/states').json()['data']
+lgas   = requests.get(f'{BASE}/states/lagos/lgas').json()['data']
+geo    = requests.get(f'{BASE}/geocode/reverse', params={'lat': 6.45, 'lng': 3.39}).json()['data']
+route  = requests.get(f'{BASE}/route', params={
+    'from_lat': 6.45, 'from_lng': 3.39, 'to_lat': 9.07, 'to_lng': 7.39
+}).json()['data']
+```
+
+### Flutter / Dart
+
+```dart
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+const _base = 'https://nigeria.jamiuadewaleyusuf.com/api/v1';
+
+Future<List> getStates() async =>
+    jsonDecode((await http.get(Uri.parse('$_base/states'))).body)['data'];
+
+Future<List> getLgas(String state) async =>
+    jsonDecode((await http.get(Uri.parse('$_base/states/$state/lgas'))).body)['data'];
+
+Future<Map> reverseGeocode(double lat, double lng) async {
+  final uri = Uri.parse('$_base/geocode/reverse')
+      .replace(queryParameters: {'lat': '$lat', 'lng': '$lng'});
+  return jsonDecode((await http.get(uri)).body)['data'];
+}
+```
+
+---
+
+## Self-Hosting
+
+### Self-host Nominatim (for high-volume geocoding)
+
+```bash
+# Nigeria OSM data ~120MB, import takes ~2 hours on a 4-core VPS
+docker run -it \
+  -e PBF_URL=https://download.geofabrik.de/africa/nigeria-latest.osm.pbf \
+  -e REPLICATION_URL=https://download.geofabrik.de/africa/nigeria-updates/ \
+  -p 8080:8080 \
+  mediagis/nominatim:4.4
+
+# Then in GeoService.php:
+private string $nominatimBase = 'http://localhost:8080';
+```
+
+### Self-host OSRM (for unlimited routing)
+
+```bash
+# Processing takes ~30 minutes. After that: unlimited free routing.
+wget https://download.geofabrik.de/africa/nigeria-latest.osm.pbf
+
+docker run -t -v $(pwd):/data osrm/osrm-backend osrm-extract -p /opt/car.lua /data/nigeria-latest.osm.pbf
+docker run -t -v $(pwd):/data osrm/osrm-backend osrm-partition /data/nigeria-latest.osrm
+docker run -t -v $(pwd):/data osrm/osrm-backend osrm-customize /data/nigeria-latest.osrm
+
+docker run -t -i -p 5000:5000 -v $(pwd):/data osrm/osrm-backend \
+  osrm-routed --algorithm mld /data/nigeria-latest.osrm
+
+# Then in GeoService.php:
+private string $osrmBase = 'http://localhost:5000';
+```
+
+---
+
+## Deployment (Contabo VPS / Nginx)
+
+```bash
+# Clone and setup
+cd /var/www
+git clone https://github.com/YOUR_USERNAME/nigeria-locations-api.git
+cd nigeria-locations-api
+composer install --no-dev --optimize-autoloader
+cp .env.example .env
+# Edit .env with your DB credentials and APP_URL
+php artisan key:generate
+php artisan migrate
+php artisan db:seed
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+
+# Permissions
+chown -R www-data:www-data /var/www/nigeria-locations-api
+chmod -R 775 storage bootstrap/cache
+
+# SSL
+certbot --nginx -d nigeria.jamiuadewaleyusuf.com
+```
 
 ---
 
 ## License
 
 MIT — free for personal and commercial use.
+
+---
+
+## Built by
+
+**Jamiu Adewale Yusuf** · Lagos, Nigeria
+[jamiuadewaleyusuf.com](https://jamiuadewaleyusuf.com)
+
+Powered by [Nominatim](https://nominatim.org) ·
+[OSRM](https://project-osrm.org) ·
+[Leaflet.js](https://leafletjs.com) ·
+[OpenStreetMap](https://openstreetmap.org)
