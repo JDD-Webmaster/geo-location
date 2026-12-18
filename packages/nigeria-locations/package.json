@@ -1,0 +1,66 @@
+{
+  "name": "@uselodger/nigeria-locations",
+  "version": "0.1.0",
+  "description": "Nigeria states, LGAs, postal codes, coordinates, geopolitical zones, and geo utilities. Zero-dependency offline dataset powering the Nigeria Locations API.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.cjs",
+  "module": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./src/index.js",
+      "require": "./src/index.cjs",
+      "types": "./src/index.d.ts"
+    },
+    "./states": {
+      "import": "./src/states.js",
+      "require": "./src/states.cjs"
+    },
+    "./lgas": {
+      "import": "./src/lgas.js",
+      "require": "./src/lgas.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "keywords": [
+    "nigeria",
+    "nigeria-states",
+    "nigeria-lgas",
+    "lga",
+    "states",
+    "locations",
+    "geo",
+    "geolocation",
+    "postal-codes",
+    "geopolitical-zones",
+    "haversine",
+    "africa",
+    "ng"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JDD-Webmaster/geo-location.git",
+    "directory": "packages/nigeria-locations"
+  },
+  "bugs": {
+    "url": "https://github.com/JDD-Webmaster/geo-location/issues"
+  },
+  "homepage": "https://github.com/JDD-Webmaster/geo-location/tree/main/packages/nigeria-locations",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build:data": "node scripts/build-data.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

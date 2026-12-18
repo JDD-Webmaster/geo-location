@@ -7,6 +7,8 @@ and proximity search. No API key. No cost. No nonsense.
 **Live:** [https://nigeria.jamiuadewaleyusuf.com](https://nigeria.jamiuadewaleyusuf.com)
 **Base URL:** `https://nigeria.jamiuadewaleyusuf.com/api/v1`
 
+> Also available as an npm package for local/offline use: [`@uselodger/nigeria-locations`](./packages/nigeria-locations) (same dataset, zero deps, ESM + CJS + TypeScript types).
+
 ---
 
 ## What this solves
@@ -55,12 +57,31 @@ This API solves all of them once, correctly, and shares the solution.
 
 ---
 
-## Setup
+## NPM package (local/offline)
+
+If you just need the dataset + lookups inside a JS/TS app (no HTTP, no API key), use the npm package in this repo:
+
+```bash
+npm install @uselodger/nigeria-locations
+```
+
+```js
+import { getStates, getState, getLgas, searchLgas, nearby } from '@uselodger/nigeria-locations';
+
+getState('lagos');                         // slug, name, or ISO code
+getLgas({ state: 'Lagos' });
+searchLgas('ikeja');
+nearby({ lat: 6.45, lng: 3.39, radiusKm: 30 });
+```
+
+See [`packages/nigeria-locations/README.md`](./packages/nigeria-locations/README.md) for the full API.
+
+## Setup (API)
 
 ```bash
 # 1. Clone
-git clone https://github.com/YOUR_USERNAME/nigeria-locations-api.git
-cd nigeria-locations-api
+git clone https://github.com/JDD-Webmaster/geo-location.git
+cd geo-location
 
 # 2. Install dependencies
 composer install --no-dev --optimize-autoloader
