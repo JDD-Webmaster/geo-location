@@ -71,8 +71,8 @@ The docs are Markdown files in `docs/`. A workflow builds them with Jekyll and d
 ### One-time setup
 
 1. In the GitHub repo, go to **Settings → Pages**.
-2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. Push `main` (or run the workflow manually).
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**. This must be done by a repo admin; the default `GITHUB_TOKEN` cannot enable Pages by itself.
+3. Push `main` (or run **Actions → Deploy public docs → Run workflow** manually).
 
 ### Expected public URL
 
