@@ -78,6 +78,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "build:data": "node scripts/build-data.mjs",
+    "release": "node scripts/release.mjs",
     "prepublishOnly": "node scripts/build-data.mjs && node --test"
   },
   "publishConfig": {

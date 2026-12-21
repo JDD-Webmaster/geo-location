@@ -137,16 +137,17 @@ Confirm `package.json`:
 
 The `publishConfig.access` setting makes scoped packages public. You can also pass `--access public` explicitly.
 
-### Local one-time publish
+### First publish (one time)
+
+Log in, then publish the current version directly:
 
 ```bash
+npm login
 cd packages/nigeria-locations
-
-npm version patch   # or minor / major / a specific version: npm version 0.2.0
 npm publish --access public
 ```
 
-For a first publish, `npm version` is optional if `0.1.0` is correct. If the version already exists on npm, bump it first.
+If `0.1.0` is already taken on npm, bump it first with `npm version patch`, `minor`, `major`, or an explicit version. After the first publish, use the release script below for all future versions.
 
 Verify:
 
@@ -160,6 +161,27 @@ npm init -y
 npm install @uselodger/nigeria-locations
 node -e "const p=require('@uselodger/nigeria-locations'); console.log(p.getCountry('NG').name, p.getCountryStates('NG').length)"
 ```
+
+### Future releases (recommended)
+
+After the first publish, use the release script. It rebuilds and tests the data, bumps the version, creates the `v<version>` tag, and pushes both `main` and the tag. The pushed tag triggers the publish workflow.
+
+```bash
+cd packages/nigeria-locations
+
+npm run release              # patch: 0.1.0 -> 0.1.1
+npm run release -- minor     # 0.1.1 -> 0.2.0
+npm run release -- major     # 0.2.0 -> 1.0.0
+npm run release -- 1.2.3     # explicit version
+```
+
+To create the first tag without bumping the version (for example after publishing `0.1.0` manually):
+
+```bash
+npm run release -- first
+```
+
+The script requires a clean working tree and the `main` branch. It does not publish locally — GitHub Actions does the publish, so no long-lived npm token is needed on your machine for future releases.
 
 ### Publish via GitHub Actions (recommended)
 
@@ -176,13 +198,11 @@ It runs on tags matching `v*` (for example `v0.1.0`) and can also be triggered m
    - Workflow file: `publish-npm.yml`
    - GitHub environment: `npm-publish`
 4. In GitHub, ensure the `npm-publish` environment exists or let the workflow create it on first run.
-5. Commit and push the tag:
+5. Create and push the release from the package directory:
 
 ```bash
-npm version patch -m "chore: release @uselodger/nigeria-locations@%s"
-git tag v$(node -p "require('./packages/nigeria-locations/package.json').version")
-git push origin main
-git push origin --tags
+cd packages/nigeria-locations
+npm run release          # or: npm run release -- minor
 ```
 
 The workflow uses `id-token: write` and `npm publish --provenance`.
@@ -296,11 +316,10 @@ npm pack --dry-run
 cd ../..
 php artisan test --filter=CountryEndpointsTest
 
-# 4. Version + publish
+# 4. Create and push the release tag
 cd packages/nigeria-locations
-npm version patch
-npm publish --access public
+npm run release          # patch by default
 
-# 5. Verify
+# 5. Verify after the workflow finishes
 npm view @uselodger/nigeria-locations version
 ```

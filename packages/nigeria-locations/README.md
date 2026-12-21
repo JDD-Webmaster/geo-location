@@ -422,15 +422,22 @@ The package is scoped to the `uselodger` npm organization and configured for pub
 }
 ```
 
-Local publish:
+First publish (after `npm login`):
 
 ```bash
 cd packages/nigeria-locations
-npm version patch
 npm publish --access public
 ```
 
-Automated publish: push a `v*` tag (for example `v0.2.0`). The workflow `.github/workflows/publish-npm.yml` runs tests, rebuilds data, and publishes with provenance when npm trusted publishing is configured.
+Future releases are tag-based. Use the release script to rebuild, test, bump the version, create the `v*` tag, and push it:
+
+```bash
+npm run release            # patch
+npm run release -- minor   # or major / explicit version
+npm run release -- first   # tag the current version without bumping
+```
+
+The pushed tag triggers `.github/workflows/publish-npm.yml`, which publishes to `@uselodger` with provenance when npm trusted publishing is configured.
 
 Full instructions: <https://jdd-webmaster.github.io/geo-location/deployment/>.
 
