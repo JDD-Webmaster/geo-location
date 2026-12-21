@@ -9,7 +9,6 @@
 
         <div class="problem-grid">
             <div class="problem-card" data-num="01">
-                <div class="card-icon">😤</div>
                 <div class="card-title">Hardcoded state arrays</div>
                 <div class="card-text">
                     Most teams maintain a static JSON or PHP array of states and LGAs, copied from another project,
@@ -17,7 +16,6 @@
                 </div>
             </div>
             <div class="problem-card" data-num="02">
-                <div class="card-icon">📍</div>
                 <div class="card-title">No coordinates or postal codes</div>
                 <div class="card-text">
                     When location features land on the roadmap — delivery radius, store finder, nearest agent —
@@ -25,7 +23,6 @@
                 </div>
             </div>
             <div class="problem-card" data-num="03">
-                <div class="card-icon">🔄</div>
                 <div class="card-title">Inconsistent data across products</div>
                 <div class="card-text">
                     "Akwa Ibom" appears as "Akwa-Ibom", "AkwaIbom", "Cross-River" — especially across microservices.
@@ -33,7 +30,6 @@
                 </div>
             </div>
             <div class="problem-card" data-num="04">
-                <div class="card-icon">🏦</div>
                 <div class="card-title">KYC &amp; fintech onboarding</div>
                 <div class="card-text">
                     Address verification, state-of-origin fields, and document validation all need
@@ -41,7 +37,6 @@
                 </div>
             </div>
             <div class="problem-card" data-num="05">
-                <div class="card-icon">🚚</div>
                 <div class="card-title">Delivery &amp; logistics</div>
                 <div class="card-text">
                     E-commerce platforms need to know if a customer address is within delivery range.
@@ -49,7 +44,6 @@
                 </div>
             </div>
             <div class="problem-card" data-num="06">
-                <div class="card-icon">💸</div>
                 <div class="card-title">Google Maps is expensive</div>
                 <div class="card-text">
                     Geocoding, routing, autocomplete — billed per call, no generous free tier for Nigerian

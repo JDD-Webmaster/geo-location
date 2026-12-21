@@ -1,0 +1,348 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Nigeria Locations API",
+    "description": "Free, open HTTP API for Nigerian geographic data (states, LGAs, postal codes, coordinates, geo zones), global countries/states, geocoding, routing, and distance calculations. No API key, no registration, no rate limits. Every response uses a consistent JSON envelope: { status, data, meta }.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Nigeria Locations API",
+      "url": "https://nigeria.jamiuadewaleyusuf.com"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/JDD-Webmaster/geo-location/blob/main/LICENSE"
+    }
+  },
+  "servers": [
+    { "url": "https://nigeria.jamiuadewaleyusuf.com/api/v1", "description": "Production" }
+  ],
+  "externalDocs": {
+    "description": "Full documentation",
+    "url": "https://jdd-webmaster.github.io/geo-location/"
+  },
+  "components": {
+    "schemas": {
+      "Envelope": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["success", "error"] },
+          "data": {},
+          "meta": { "type": "object" },
+          "message": { "type": "string", "description": "Present on error responses" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/countries": {
+      "get": {
+        "summary": "All 250 countries",
+        "description": "Countries with ISO codes, currency, phone code, timezone.",
+        "parameters": [
+          { "name": "region", "in": "query", "schema": { "type": "string" }, "description": "e.g. Africa" },
+          { "name": "subregion", "in": "query", "schema": { "type": "string" }, "description": "e.g. Western Africa" },
+          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Name, ISO, capital, currency, or phone code (min 2 chars)" },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 250, "default": 250 } }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/countries/{code}": {
+      "get": {
+        "summary": "Country detail",
+        "description": "By ISO2, ISO3, numeric code, or name. Case-insensitive.",
+        "parameters": [
+          { "name": "code", "in": "path", "required": true, "schema": { "type": "string" }, "example": "NG" }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/countries/{code}/states": {
+      "get": {
+        "summary": "Global states/provinces for a country",
+        "description": "Distinct from /states, which is the richer Nigeria-specific dataset with LGAs and geo zones.",
+        "parameters": [
+          { "name": "code", "in": "path", "required": true, "schema": { "type": "string" }, "example": "NG" },
+          { "name": "state_code", "in": "query", "schema": { "type": "string" }, "example": "AB" },
+          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Name or code (min 2 chars)" },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 5000, "default": 5000 } }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/countries/{code}/states/{state}": {
+      "get": {
+        "summary": "One global state/province by code or name",
+        "parameters": [
+          { "name": "code", "in": "path", "required": true, "schema": { "type": "string" }, "example": "NG" },
+          { "name": "state", "in": "path", "required": true, "schema": { "type": "string" }, "example": "abia" }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/states": {
+      "get": {
+        "summary": "All 37 Nigerian states with full geo data",
+        "parameters": [
+          { "name": "geo_zone", "in": "query", "schema": { "type": "string", "enum": ["NC", "NE", "NW", "SE", "SS", "SW"] } }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/states/{slug}": {
+      "get": {
+        "summary": "Single state by slug, name, or ISO code",
+        "description": "Accepts slug, state name, or ISO 3166-2:NG code. Case-insensitive.",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" }, "example": "lagos" }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/states/{slug}/lgas": {
+      "get": {
+        "summary": "All LGAs for a state",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" }, "example": "rivers" }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/states/{slug}/bounds": {
+      "get": {
+        "summary": "State bounding box + center",
+        "description": "For map camera fly-to.",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" }, "example": "lagos" }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/lgas": {
+      "get": {
+        "summary": "All 764 LGAs",
+        "parameters": [
+          { "name": "state", "in": "query", "schema": { "type": "string" }, "description": "Filter by state slug or name" }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/lgas/search": {
+      "get": {
+        "summary": "Fuzzy LGA name search",
+        "parameters": [
+          { "name": "q", "in": "query", "required": true, "schema": { "type": "string" }, "description": "Min 2 chars" },
+          { "name": "state", "in": "query", "schema": { "type": "string" }, "description": "Scope to a single state" }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/lgas/{slug}/bounds": {
+      "get": {
+        "summary": "LGA bounding box + center",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" }, "example": "ikeja" }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/lgas/{slug}/nearby-lgas": {
+      "get": {
+        "summary": "LGAs surrounding a given LGA",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" }, "example": "ikeja" },
+          { "name": "radius", "in": "query", "schema": { "type": "number", "default": 50, "maximum": 500 }, "description": "km" },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10, "maximum": 50 } }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/geo-zones": {
+      "get": {
+        "summary": "All 6 geopolitical zones with states grouped",
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/geo-zones/{zone}/states": {
+      "get": {
+        "summary": "States in a geopolitical zone",
+        "description": "Accepts short form (SW) or full name (South West).",
+        "parameters": [
+          { "name": "zone", "in": "path", "required": true, "schema": { "type": "string" }, "example": "SW" }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/postal-codes/lookup": {
+      "get": {
+        "summary": "Reverse postal code lookup",
+        "description": "NIPOST code -> state + LGA. Tries exact LGA match, falls back to state prefix.",
+        "parameters": [
+          { "name": "code", "in": "query", "required": true, "schema": { "type": "string" }, "description": "NIPOST code, 3-10 digits" }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/nearby": {
+      "get": {
+        "summary": "LGAs or states within a radius (Haversine)",
+        "parameters": [
+          { "name": "lat", "in": "query", "required": true, "schema": { "type": "number" } },
+          { "name": "lng", "in": "query", "required": true, "schema": { "type": "number" } },
+          { "name": "radius", "in": "query", "schema": { "type": "number", "default": 100, "maximum": 500 }, "description": "km" },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10, "maximum": 50 } },
+          { "name": "type", "in": "query", "schema": { "type": "string", "enum": ["lga", "state"], "default": "lga" } }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/geocode/reverse": {
+      "get": {
+        "summary": "Reverse geocode: lat/lng -> address + LGA + state",
+        "description": "Calls Nominatim (OpenStreetMap), enriches with local LGA/state. Cached 24h. Falls back to local DB if Nominatim is down.",
+        "parameters": [
+          { "name": "lat", "in": "query", "required": true, "schema": { "type": "number" } },
+          { "name": "lng", "in": "query", "required": true, "schema": { "type": "number" } }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/geocode/search": {
+      "get": {
+        "summary": "Forward geocode / address autocomplete",
+        "description": "Queries Nominatim constrained to Nigeria. Cached 1h.",
+        "parameters": [
+          { "name": "q", "in": "query", "required": true, "schema": { "type": "string" }, "description": "Min 3 chars" },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 8, "maximum": 10 } }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/geocode/batch": {
+      "post": {
+        "summary": "Batch reverse geocode",
+        "description": "Up to 20 coordinates, local DB only (pure Haversine match, no external API calls, no rate limit).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "points": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "lat": { "type": "number" },
+                        "lng": { "type": "number" }
+                      },
+                      "required": ["lat", "lng"]
+                    }
+                  }
+                },
+                "required": ["points"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/geocode/validate": {
+      "get": {
+        "summary": "Check if coordinates are inside Nigeria",
+        "parameters": [
+          { "name": "lat", "in": "query", "required": true, "schema": { "type": "number" } },
+          { "name": "lng", "in": "query", "required": true, "schema": { "type": "number" } }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/route": {
+      "get": {
+        "summary": "Road route between two coordinates",
+        "description": "Powered by OSRM. Returns Leaflet-ready polyline, distance, duration, turn-by-turn steps. Falls back to Haversine if OSRM is unavailable. Cached 30min.",
+        "parameters": [
+          { "name": "from_lat", "in": "query", "required": true, "schema": { "type": "number" } },
+          { "name": "from_lng", "in": "query", "required": true, "schema": { "type": "number" } },
+          { "name": "to_lat", "in": "query", "required": true, "schema": { "type": "number" } },
+          { "name": "to_lng", "in": "query", "required": true, "schema": { "type": "number" } },
+          { "name": "profile", "in": "query", "schema": { "type": "string", "enum": ["driving", "walking", "cycling"], "default": "driving" } }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/route/lgas": {
+      "get": {
+        "summary": "Road route between two LGAs by slug",
+        "parameters": [
+          { "name": "from", "in": "query", "required": true, "schema": { "type": "string" }, "description": "Origin LGA slug" },
+          { "name": "to", "in": "query", "required": true, "schema": { "type": "string" }, "description": "Destination LGA slug" },
+          { "name": "profile", "in": "query", "schema": { "type": "string", "enum": ["driving", "walking", "cycling"], "default": "driving" } }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/distance": {
+      "get": {
+        "summary": "Straight-line Haversine distance",
+        "description": "Instant, no external API. Includes rough duration estimate at 40km/h.",
+        "parameters": [
+          { "name": "from_lat", "in": "query", "required": true, "schema": { "type": "number" } },
+          { "name": "from_lng", "in": "query", "required": true, "schema": { "type": "number" } },
+          { "name": "to_lat", "in": "query", "required": true, "schema": { "type": "number" } },
+          { "name": "to_lng", "in": "query", "required": true, "schema": { "type": "number" } }
+        ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    },
+    "/distance/matrix": {
+      "post": {
+        "summary": "Many origins x many destinations distance table",
+        "description": "Up to 10 origins x 10 destinations = 100 pairs. Results sorted by distance.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "origins": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "lat": { "type": "number" },
+                        "lng": { "type": "number" },
+                        "label": { "type": "string" }
+                      },
+                      "required": ["lat", "lng"]
+                    }
+                  },
+                  "destinations": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "lat": { "type": "number" },
+                        "lng": { "type": "number" },
+                        "label": { "type": "string" }
+                      },
+                      "required": ["lat", "lng"]
+                    }
+                  }
+                },
+                "required": ["origins", "destinations"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } } } }
+      }
+    }
+  }
+}

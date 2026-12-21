@@ -1,0 +1,21 @@
+# Nigeria Locations API
+
+> Free, open HTTP API and zero-dependency npm package for Nigerian geographic data: 37 states + FCT, 764 LGAs, postal codes, coordinates, geo zones, plus 250 global countries and 5,000+ global states/provinces. Includes geocoding, routing, and distance endpoints. No API key, no registration, no rate limits.
+
+Base URL: https://nigeria.jamiuadewaleyusuf.com/api/v1
+OpenAPI spec: https://nigeria.jamiuadewaleyusuf.com/openapi.json
+Response envelope: `{"status": "success"|"error", "data": ..., "meta": ...}`
+
+## Docs
+
+- [Full documentation](https://jdd-webmaster.github.io/geo-location/): complete reference for both the hosted API and the npm package
+- [Endpoint reference](https://nigeria.jamiuadewaleyusuf.com/#endpoints): all 24 endpoints with parameters and example responses
+- [npm package](https://www.npmjs.com/package/@uselodger/nigeria-locations): offline Nigerian + global location data for JS/TS — `npm install @uselodger/nigeria-locations`
+- [Source code](https://github.com/JDD-Webmaster/geo-location): MIT-licensed Laravel API + npm package monorepo
+- [Data & attribution](https://jdd-webmaster.github.io/geo-location/data/): data sources and licenses
+
+## Notes
+
+- Geocoding (reverse/forward) uses Nominatim (OpenStreetMap). Routing uses OSRM. Both are free, keyless, cached, and fall back to local data if unavailable.
+- Code is MIT licensed. Bundled geographic data is primarily ODbL v1.0 with attribution.
+- CORS is fully open — callable directly from browser JavaScript with no proxy.

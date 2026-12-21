@@ -6,13 +6,109 @@
     <title>Nigeria Locations API + NPM Package — Free Geo-Data for Developers</title>
     <meta name="description" content="Free, open API and npm package providing 36 Nigerian states + FCT, 764 LGAs, 250 global countries, coordinates, postal codes, geo zones, routing, geocoding, and proximity search.">
     <meta name="keywords" content="Nigeria API, Nigerian states, LGA API, postal codes Nigeria, Nigerian locations, geolocation Nigeria, Nigerian maps, geocoding Nigeria, npm, @@uselodger/nigeria-locations">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="author" content="Jamiu Adewale Yusuf">
+    <link rel="canonical" href="https://nigeria.jamiuadewaleyusuf.com/">
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#0a0a0a">
+
     <meta property="og:title" content="Nigeria Locations API + NPM Package">
     <meta property="og:description" content="Free Nigerian geo-data API and npm package: states, LGAs, countries, coordinates, postal codes, routing, geocoding, proximity search.">
     <meta property="og:url" content="https://nigeria.jamiuadewaleyusuf.com">
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Nigeria Locations API">
+    <meta property="og:locale" content="en_NG">
+    <meta property="og:image" content="https://nigeria.jamiuadewaleyusuf.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Nigeria Locations API — free geo-data API and npm package">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Nigeria Locations API + NPM Package">
+    <meta name="twitter:description" content="Free Nigerian geo-data API and npm package: states, LGAs, countries, coordinates, postal codes, routing, geocoding, proximity search.">
+    <meta name="twitter:image" content="https://nigeria.jamiuadewaleyusuf.com/og-image.png">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "WebSite",
+        "name": "Nigeria Locations API",
+        "url": "https://nigeria.jamiuadewaleyusuf.com",
+        "description": "Free, open API and npm package providing Nigerian states, LGAs, postal codes, coordinates, geo zones, global countries, geocoding, routing, and proximity search."
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "WebAPI",
+        "name": "Nigeria Locations API",
+        "description": "Free HTTP API for Nigerian states, LGAs, postal codes, coordinates, geo zones, global countries/states, geocoding, routing, and distance calculations. No API key, no registration, no rate limits.",
+        "url": "https://nigeria.jamiuadewaleyusuf.com/api/v1",
+        "documentation": "https://jdd-webmaster.github.io/geo-location/",
+        "termsOfService": "https://github.com/JDD-Webmaster/geo-location/blob/main/LICENSE",
+        "provider": {
+            "@@type": "Organization",
+            "name": "Nigeria Locations API",
+            "url": "https://nigeria.jamiuadewaleyusuf.com"
+        }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@@type": "Question",
+                "name": "Is this really free? No API key, no registration?",
+                "acceptedAnswer": {
+                    "@@type": "Answer",
+                    "text": "Yes, completely free and completely open. No registration, no API key, no rate limit headers to manage. Just make the request."
+                }
+            },
+            {
+                "@@type": "Question",
+                "name": "Is there a JavaScript/TypeScript package?",
+                "acceptedAnswer": {
+                    "@@type": "Answer",
+                    "text": "Yes. Install @@uselodger/nigeria-locations for offline states, LGAs, countries, postal codes, and geo helpers. Keep the hosted API for geocoding, road routing, and non-JS clients."
+                }
+            },
+            {
+                "@@type": "Question",
+                "name": "Where does the data come from?",
+                "acceptedAnswer": {
+                    "@@type": "Answer",
+                    "text": "State and LGA names come from the Nigerian Federal Government's official classification. Coordinates are centroid points from GeoNames and OpenStreetMap. Postal codes follow the official NIPOST 6-digit format. ISO codes are from ISO 3166-2:NG. Global countries/states come from the Countries States Cities Database under ODbL v1.0."
+                }
+            },
+            {
+                "@@type": "Question",
+                "name": "Can I self-host this for my team or company?",
+                "acceptedAnswer": {
+                    "@@type": "Answer",
+                    "text": "Absolutely. It is a standard Laravel 12 application. Clone the repo, run php artisan migrate && php artisan db:seed, and you have a private instance with no external dependencies."
+                }
+            },
+            {
+                "@@type": "Question",
+                "name": "What powers the geocoding and routing?",
+                "acceptedAnswer": {
+                    "@@type": "Answer",
+                    "text": "Geocoding uses Nominatim, the open-source geocoder built on OpenStreetMap data, no API key required. Routing uses OSRM (Open Source Routing Machine) on the public demo server. All external calls are cached and wrapped with local fallbacks."
+                }
+            }
+        ]
+    }
+    </script>
+
     <style>
         /* ── RESET ── */
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -257,7 +353,6 @@
             display: block; margin-bottom: 1rem;
             letter-spacing: 0.05em;
         }
-        .card-icon { font-size: 1.5rem; margin-bottom: 0.85rem; }
         .card-title {
             font-family: 'Space Grotesk', sans-serif;
             font-weight: 600; font-size: 1rem;
@@ -377,7 +472,11 @@
         .usecase-card {
             background: var(--white); padding: 1.5rem;
         }
-        .usecase-icon { font-size: 1.35rem; margin-bottom: 0.6rem; }
+        .usecase-icon {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem; color: var(--text-light);
+            letter-spacing: 0.1em; margin-bottom: 0.8rem;
+        }
         .usecase-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; }
         .usecase-text { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; }
 
