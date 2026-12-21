@@ -181,7 +181,7 @@ To create the first tag without bumping the version (for example after publishin
 npm run release -- first
 ```
 
-The script requires a clean working tree and the `main` branch. It does not publish locally — GitHub Actions does the publish, so no long-lived npm token is needed on your machine for future releases.
+The script requires a clean working tree and the `main` branch. It does not publish locally — GitHub Actions does the publish, so no long-lived npm token is needed on your machine for future releases. The workflow skips versions that are already on npm, so creating the `v0.1.0` tag after a manual first publish is safe.
 
 ### Publish via GitHub Actions (recommended)
 

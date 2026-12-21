@@ -55,14 +55,26 @@ jobs:
       - name: Inspect package contents
         run: npm pack --dry-run
 
+      - name: Skip if this version is already published
+        id: version_check
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "@uselodger/nigeria-locations@$VERSION" version >/dev/null 2>&1; then
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+            echo "Version $VERSION is already on npm; skipping publish."
+          else
+            echo "already_published=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Configure npm token fallback
-        if: env.NPM_TOKEN != ''
+        if: steps.version_check.outputs.already_published == 'false' && env.NPM_TOKEN != ''
         run: npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
 
       - name: Publish with npm provenance (OIDC)
-        if: env.NPM_TOKEN == ''
+        if: steps.version_check.outputs.already_published == 'false' && env.NPM_TOKEN == ''
         run: npm publish --access public --provenance
 
       - name: Publish with npm token
-        if: env.NPM_TOKEN != ''
+        if: steps.version_check.outputs.already_published == 'false' && env.NPM_TOKEN != ''
         run: npm publish --access public
