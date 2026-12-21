@@ -20,6 +20,7 @@
             <div class="footer-links" style="flex-direction:column;gap:0.6rem;">
                 <a href="#problem">Why this API</a>
                 <a href="#endpoints">Endpoint Reference</a>
+                <a href="#npm">NPM Package</a>
                 <a href="#integrate">Integration Guide</a>
                 <a href="#usecases">Use Cases</a>
                 <a href="#scope">Scope &amp; Limits</a>
@@ -30,6 +31,7 @@
         <div>
             <div style="font-size:0.75rem;color:#444;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.85rem;font-family:'JetBrains Mono',monospace;">Quick Endpoints</div>
             <div style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;display:flex;flex-direction:column;gap:0.45rem;">
+                <a href="#ep21" style="color:#666;text-decoration:none;">/countries</a>
                 <a href="#ep1"  style="color:#666;text-decoration:none;">/states</a>
                 <a href="#ep5"  style="color:#666;text-decoration:none;">/lgas</a>
                 <a href="#ep9"  style="color:#666;text-decoration:none;">/geo-zones</a>
@@ -47,7 +49,8 @@
     <div class="footer-bottom">
         Nigeria Locations API is a free, open community resource.
         Data sources: Nigerian Federal Government (states/LGAs), NIPOST (postal codes),
-        ISO 3166-2:NG (ISO codes), GeoNames/OpenStreetMap (coordinates).
-        Self-host freely. No licence restrictions.
+        ISO 3166-2:NG (ISO codes), GeoNames/OpenStreetMap (coordinates), and
+        <a href="https://github.com/dr5hn/countries-states-cities-database" target="_blank" rel="noopener">Countries States Cities Database</a> (ODbL v1.0).
+        Code is MIT; data notices ship with the API and npm package.
     </div>
 </footer>

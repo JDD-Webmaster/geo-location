@@ -1,7 +1,7 @@
 <section id="endpoints" class="alt-bg">
     <div class="section-inner">
         <p class="section-eyebrow">API Reference</p>
-        <h2 class="section-heading font-display">20 endpoints. Zero setup.</h2>
+        <h2 class="section-heading font-display">24 endpoints. Zero setup.</h2>
         <p class="section-sub">No API key. No registration. No rate limit headers. All responses return a consistent JSON envelope.</p>
 
         <div class="base-url-banner">
@@ -40,6 +40,99 @@
         </div>
 
         <div class="endpoint-grid">
+
+            {{-- 21 Global countries --}}
+            <div class="endpoint-card" id="ep21">
+                <button class="endpoint-header" onclick="toggleEndpoint('ep21')">
+                    <span class="method-badge">GET</span>
+                    <span class="endpoint-path">/countries</span>
+                    <span class="endpoint-desc">All 250 countries with ISO, currency, phone, timezone</span>
+                    <span class="endpoint-chevron">▾</span>
+                </button>
+                <div class="endpoint-body">
+                    <table class="param-table">
+                        <tr><th>Param</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                        <tr><td class="param-name">region</td><td class="param-type">string</td><td><span class="param-optional">optional</span></td><td style="font-size:0.82rem;color:var(--text-muted);">e.g. <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;">Africa</code></td></tr>
+                        <tr><td class="param-name">subregion</td><td class="param-type">string</td><td><span class="param-optional">optional</span></td><td style="font-size:0.82rem;color:var(--text-muted);">e.g. <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;">Western Africa</code></td></tr>
+                        <tr><td class="param-name">q</td><td class="param-type">string</td><td><span class="param-optional">optional</span></td><td style="font-size:0.82rem;color:var(--text-muted);">Name, ISO, capital, currency, phone code (min 2 chars)</td></tr>
+                        <tr><td class="param-name">limit</td><td class="param-type">int</td><td><span class="param-optional">optional</span></td><td style="font-size:0.82rem;color:var(--text-muted);">1–250, default <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;">250</code></td></tr>
+                    </table>
+                    <p class="example-label">Example</p>
+                    <div class="code-block"><button class="copy-btn" onclick="copyBlock(this)">Copy</button>
+<pre>GET /api/v1/countries?region=Africa
+
+{
+  "status": "success",
+  "data": [{ "id": 161, "name": "Nigeria", "iso2": "NG", "iso3": "NGA",
+             "phone_code": "234", "currency": "NGN", "emoji": "🇳🇬" }],
+  "meta": { "total": 54 }
+}</pre>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 22 Country detail --}}
+            <div class="endpoint-card" id="ep22">
+                <button class="endpoint-header" onclick="toggleEndpoint('ep22')">
+                    <span class="method-badge">GET</span>
+                    <span class="endpoint-path">/countries/{code}</span>
+                    <span class="endpoint-desc">Country by ISO2, ISO3, numeric code, or name</span>
+                    <span class="endpoint-chevron">▾</span>
+                </button>
+                <div class="endpoint-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.75rem;">Case-insensitive. Works with <code style="font-family:'JetBrains Mono',monospace;">NG</code>, <code style="font-family:'JetBrains Mono',monospace;">NGA</code>, <code style="font-family:'JetBrains Mono',monospace;">566</code>, or <code style="font-family:'JetBrains Mono',monospace;">Nigeria</code>.</p>
+                    <div class="code-block"><button class="copy-btn" onclick="copyBlock(this)">Copy</button>
+<pre>GET /api/v1/countries/NG</pre>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 23 Country states --}}
+            <div class="endpoint-card" id="ep23">
+                <button class="endpoint-header" onclick="toggleEndpoint('ep23')">
+                    <span class="method-badge">GET</span>
+                    <span class="endpoint-path">/countries/{code}/states</span>
+                    <span class="endpoint-desc">Global states/provinces for a country</span>
+                    <span class="endpoint-chevron">▾</span>
+                </button>
+                <div class="endpoint-body">
+                    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.75rem;">Distinct from <code style="font-family:'JetBrains Mono',monospace;">/states</code>, which is the richer Nigeria-specific dataset with LGAs and geo zones.</p>
+                    <table class="param-table">
+                        <tr><th>Param</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                        <tr><td class="param-name">state_code</td><td class="param-type">string</td><td><span class="param-optional">optional</span></td><td style="font-size:0.82rem;color:var(--text-muted);">Exact code, e.g. <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;">CA</code></td></tr>
+                        <tr><td class="param-name">q</td><td class="param-type">string</td><td><span class="param-optional">optional</span></td><td style="font-size:0.82rem;color:var(--text-muted);">Name or code (min 2 chars)</td></tr>
+                        <tr><td class="param-name">limit</td><td class="param-type">int</td><td><span class="param-optional">optional</span></td><td style="font-size:0.82rem;color:var(--text-muted);">1–5000, default <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;">5000</code></td></tr>
+                    </table>
+                    <p class="example-label">Example</p>
+                    <div class="code-block"><button class="copy-btn" onclick="copyBlock(this)">Copy</button>
+<pre>GET /api/v1/countries/NG/states?state_code=AB
+
+{
+  "status": "success",
+  "data": [{ "id": 303, "name": "Abia", "state_code": "AB",
+             "country": "Nigeria", "country_code": "NG",
+             "coordinates": { "lat": 5.45, "lng": 7.55 } }],
+  "meta": { "country": "Nigeria", "country_code": "NG", "total": 1 }
+}</pre>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 24 Country state detail --}}
+            <div class="endpoint-card" id="ep24">
+                <button class="endpoint-header" onclick="toggleEndpoint('ep24')">
+                    <span class="method-badge">GET</span>
+                    <span class="endpoint-path">/countries/{code}/states/{state}</span>
+                    <span class="endpoint-desc">One state/province by code or name</span>
+                    <span class="endpoint-chevron">▾</span>
+                </button>
+                <div class="endpoint-body">
+                    <div class="code-block"><button class="copy-btn" onclick="copyBlock(this)">Copy</button>
+<pre>GET /api/v1/countries/NG/states/AB
+GET /api/v1/countries/NG/states/abia</pre>
+                    </div>
+                </div>
+            </div>
 
             {{-- 1 States --}}
             <div class="endpoint-card" id="ep1">
@@ -151,7 +244,7 @@ GET /api/v1/states/NG-LA    # also works</pre>
                 <button class="endpoint-header" onclick="toggleEndpoint('ep5')">
                     <span class="method-badge">GET</span>
                     <span class="endpoint-path">/lgas</span>
-                    <span class="endpoint-desc">All ~774 LGAs nationwide</span>
+                    <span class="endpoint-desc">All 764 LGAs in the current dataset</span>
                     <span class="endpoint-chevron">▾</span>
                 </button>
                 <div class="endpoint-body">

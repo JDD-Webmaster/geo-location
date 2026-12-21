@@ -8,6 +8,8 @@ permalink: /api/
 
 Base URL: <https://nigeria.jamiuadewaleyusuf.com/api/v1>
 
+For local/offline JavaScript usage, see the [`@uselodger/nigeria-locations` npm package](https://www.npmjs.com/package/@uselodger/nigeria-locations); its README is the complete package reference.
+
 Health check: `GET /states`
 
 No API key is required. All endpoints return JSON.

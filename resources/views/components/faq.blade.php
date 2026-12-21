@@ -16,11 +16,21 @@
 
             <div class="faq-item">
                 <button class="faq-q" onclick="toggleFaq(this)">
+                    Is there a JavaScript/TypeScript package?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-a">
+                    Yes. Install <a href="https://www.npmjs.com/package/@@uselodger/nigeria-locations" target="_blank" rel="noopener"><code>@@uselodger/nigeria-locations</code></a> for offline states, LGAs, countries, postal codes, and geo helpers. The npm README is the full reference. Keep this API for geocoding, road routing, and non-JS clients.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-q" onclick="toggleFaq(this)">
                     Where does the data come from?
                     <span class="faq-icon">+</span>
                 </button>
                 <div class="faq-a">
-                    State and LGA names come from the Nigerian Federal Government's official classification. Coordinates are centroid points from GeoNames and OpenStreetMap. Postal codes follow the official NIPOST 6-digit format. ISO codes are from ISO 3166-2:NG. Geopolitical zones are the Federal Government's standard 6-zone classification.
+                    State and LGA names come from the Nigerian Federal Government's official classification. Coordinates are centroid points from GeoNames and OpenStreetMap. Postal codes follow the official NIPOST 6-digit format. ISO codes are from ISO 3166-2:NG. Geopolitical zones are the Federal Government's standard 6-zone classification. Global countries/states come from Countries States Cities Database under ODbL v1.0; full notices ship with the npm package.
                 </div>
             </div>
 
@@ -40,7 +50,7 @@
                     <span class="faq-icon">+</span>
                 </button>
                 <div class="faq-a">
-                    Absolutely. It is a standard Laravel 11 application. Clone the repo, run <code>php artisan migrate && php artisan db:seed</code>, and you have a private instance with no external dependencies. This is the recommended approach for teams with strict data residency requirements or high traffic needs.
+                    Absolutely. It is a standard Laravel 12 application. Clone the repo, run <code>php artisan migrate && php artisan db:seed</code>, and you have a private instance with no external dependencies. This is the recommended approach for teams with strict data residency requirements or high traffic needs.
                 </div>
             </div>
 

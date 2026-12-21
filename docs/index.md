@@ -11,9 +11,11 @@ Public documentation for:
 - **Nigeria Locations API** — a free Laravel HTTP API for Nigerian geo-data, geocoding, routing, distance, and now global countries/states.
 - **`@uselodger/nigeria-locations`** — a zero-dependency npm package for local/offline states, LGAs, countries, postal codes, and geo utilities.
 
-Live API: <https://nigeria.jamiuadewaleyusuf.com>
+Live API and project site: <https://nigeria.jamiuadewaleyusuf.com>
 
 API base URL: <https://nigeria.jamiuadewaleyusuf.com/api/v1>
+
+npm package: <https://www.npmjs.com/package/@uselodger/nigeria-locations> — its README is the complete package reference.
 
 Monorepo: <https://github.com/JDD-Webmaster/geo-location>
 
@@ -21,8 +23,8 @@ Monorepo: <https://github.com/JDD-Webmaster/geo-location>
 
 | I want to… | Go to |
 |---|---|
-| Install and use the npm package | [NPM usage guide](/geo-location/npm/) |
-| Call the hosted HTTP API | [API reference](/geo-location/api/) |
+| Install and use the npm package | [npm package README](https://www.npmjs.com/package/@uselodger/nigeria-locations) or [usage guide](/geo-location/npm/) |
+| Call the hosted HTTP API | [Live endpoint reference](https://nigeria.jamiuadewaleyusuf.com/#endpoints) or [API docs](/geo-location/api/) |
 | Publish a new npm version | [NPM deployment guide](/geo-location/deployment/) |
 | Understand data coverage and licenses | [Data & attribution](/geo-location/data/) |
 
@@ -57,7 +59,7 @@ npm install @uselodger/nigeria-locations
 ## Status and support
 
 - Report issues: <https://github.com/JDD-Webmaster/geo-location/issues>
-- npm package: <https://www.npmjs.com/package/@uselodger/nigeria-locations> (after first publish)
+- npm package: <https://www.npmjs.com/package/@uselodger/nigeria-locations>
 - API health: `GET https://nigeria.jamiuadewaleyusuf.com/api/v1/states`
 
 ## License

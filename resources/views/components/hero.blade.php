@@ -7,15 +7,19 @@
                 finally structured.
             </h1>
             <p class="hero-subline">
-                One API for all 36 states + FCT, 774 LGAs, GPS coordinates, NIPOST postal codes,
-                geopolitical zones, routing, reverse geocoding, and proximity search —
-                built for Nigerian developers tired of building location data from scratch.
+                One API for all 36 states + FCT, 764 LGAs, GPS coordinates, NIPOST postal codes,
+                geopolitical zones, 250 global countries, routing, reverse geocoding, and proximity
+                search — built for Nigerian developers tired of building location data from scratch.
             </p>
             <div class="hero-actions">
                 <a href="#endpoints" class="btn-primary">Explore Endpoints →</a>
                 <a href="#integrate" class="btn-ghost">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
                     Integration Guide
+                </a>
+                <a href="#npm" class="btn-ghost">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+                    NPM Package
                 </a>
             </div>
         </div>

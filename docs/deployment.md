@@ -155,12 +155,29 @@ Verify:
 npm view @uselodger/nigeria-locations version
 npm view @uselodger/nigeria-locations dist-tags --json
 
+# Open the public package page
+open https://www.npmjs.com/package/@uselodger/nigeria-locations
+
 # Install in a scratch project
 mkdir -p /tmp/npm-check && cd /tmp/npm-check
 npm init -y
 npm install @uselodger/nigeria-locations
 node -e "const p=require('@uselodger/nigeria-locations'); console.log(p.getCountry('NG').name, p.getCountryStates('NG').length)"
 ```
+
+#### If npm shows `0.0.0-stage`
+
+That is npm's **staged publishing placeholder**, not the real package. It means a publish was submitted for review but has not been approved yet. The registry will still return `404` for normal installs until the staged release is approved.
+
+Review and approve it from the logged-in npm account:
+
+```bash
+npm stage list @uselodger/nigeria-locations
+npm stage view <stage-id>
+npm stage approve <stage-id>
+```
+
+Approval requires 2FA. You can also approve from npmjs.com → **Staged Packages**. Once approved, the real `0.1.0` version with the full README, keywords, license, and code becomes public. Alternatively, reject the staged release and publish `0.1.0` directly with the command above.
 
 ### Future releases (recommended)
 
@@ -228,6 +245,7 @@ npm view @uselodger/nigeria-locations@0.1.0 dist.tarball
 Open the public pages:
 
 - <https://www.npmjs.com/package/@uselodger/nigeria-locations>
+- <https://nigeria.jamiuadewaleyusuf.com/>
 - <https://jdd-webmaster.github.io/geo-location/>
 
 ## 4. Versioning policy

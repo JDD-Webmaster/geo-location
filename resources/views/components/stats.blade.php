@@ -5,16 +5,20 @@
             <span class="stat-label">States + FCT</span>
         </div>
         <div class="stat">
-            <span class="stat-number">774</span>
-            <span class="stat-label">LGAs covered</span>
+            <span class="stat-number">764</span>
+            <span class="stat-label">LGAs in dataset</span>
         </div>
         <div class="stat">
-            <span class="stat-number">20</span>
+            <span class="stat-number">24</span>
             <span class="stat-label">API Endpoints</span>
         </div>
         <div class="stat">
             <span class="stat-number">6</span>
             <span class="stat-label">Geo Zones</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">250</span>
+            <span class="stat-label">Countries</span>
         </div>
         <div class="stat">
             <span class="stat-number">0</span>

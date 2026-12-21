@@ -4,6 +4,11 @@
         <h2 class="section-heading font-display">Drop it into anything in minutes.</h2>
         <p class="section-sub">Ready-made snippets for the most common Nigerian dev stacks.</p>
 
+        <div class="anatomy-note" style="margin-bottom:1.5rem;">
+            <p class="anatomy-note-title">Using JavaScript or TypeScript?</p>
+            <p class="anatomy-note-text">For local state/LGA/country lookups, install <a href="https://www.npmjs.com/package/@@uselodger/nigeria-locations" target="_blank" rel="noopener"><code style="font-family:'JetBrains Mono',monospace;">@@uselodger/nigeria-locations</code></a> instead. Keep this API for geocoding, road routing, and non-JS clients. See the <a href="#npm">NPM Package</a> section above.</p>
+        </div>
+
         <div class="integration-tabs">
             <button class="int-tab active" onclick="switchIntTab(this,'js')">JavaScript</button>
             <button class="int-tab" onclick="switchIntTab(this,'php')">PHP / Laravel</button>

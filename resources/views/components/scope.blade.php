@@ -15,7 +15,7 @@
                     <div class="scope-icon">✓</div>
                     <div>
                         <div class="scope-item-title">The hardcoded state/LGA array problem</div>
-                        <div class="scope-item-text">One source of truth. Consistent slugs. ISO codes. Authoritative spelling. All 774 LGAs. Fetch once, or self-host.</div>
+                        <div class="scope-item-text">One source of truth. Consistent slugs. ISO codes. Authoritative spelling. All 764 LGAs in the current dataset. Fetch once, or self-host with the npm package.</div>
                     </div>
                 </div>
                 <div class="scope-item">

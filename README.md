@@ -4,11 +4,12 @@ A free, open Laravel API providing structured Nigerian geo-data for developers �
 states, LGAs, coordinates, postal codes, geopolitical zones, geocoding, routing,
 and proximity search. No API key. No cost. No nonsense.
 
-**Live:** [https://nigeria.jamiuadewaleyusuf.com](https://nigeria.jamiuadewaleyusuf.com)
+**Live API + project site:** [https://nigeria.jamiuadewaleyusuf.com](https://nigeria.jamiuadewaleyusuf.com)
 **Base URL:** `https://nigeria.jamiuadewaleyusuf.com/api/v1`
-**Docs (GitHub Pages):** [https://jdd-webmaster.github.io/geo-location/](https://jdd-webmaster.github.io/geo-location/)
+**Extended docs:** [https://jdd-webmaster.github.io/geo-location/](https://jdd-webmaster.github.io/geo-location/)
+**npm package:** [https://www.npmjs.com/package/@uselodger/nigeria-locations](https://www.npmjs.com/package/@uselodger/nigeria-locations)
 
-> Also available as an npm package for local/offline use: [`@uselodger/nigeria-locations`](./packages/nigeria-locations) (same dataset, zero deps, ESM + CJS + TypeScript types).
+> Also available as a zero-dependency npm package for local/offline use: [`@uselodger/nigeria-locations`](./packages/nigeria-locations). Its npm page is the complete package reference: ESM, CJS, TypeScript types, subpath imports, data shapes, and examples.
 
 ---
 
@@ -85,13 +86,15 @@ getCountryStates('NG');                    // global states/provinces for Nigeri
 getCountryState('NG', 'abia');
 ```
 
-**Detailed usage guides:** [Public npm guide](https://jdd-webmaster.github.io/geo-location/npm/) ·
-[Package README](./packages/nigeria-locations/README.md) ·
+**Complete package reference:** [npm package page](https://www.npmjs.com/package/@uselodger/nigeria-locations) ·
+[README in repo](./packages/nigeria-locations/README.md)
+
+**Additional guides:** [usage guide](https://jdd-webmaster.github.io/geo-location/npm/) ·
 [NPM publishing instructions](https://jdd-webmaster.github.io/geo-location/deployment/)
 
 Subpath imports are available: `@uselodger/nigeria-locations/states`, `/lgas`, `/countries`, `/country-states`.
 
-For the complete public reference (API endpoints, data licensing, deployment, and npm publishing), see [the documentation site](https://jdd-webmaster.github.io/geo-location/).
+For the hosted API reference, use [the live endpoint list](https://nigeria.jamiuadewaleyusuf.com/#endpoints). For extended docs, data licensing, and deployment notes, see [the documentation site](https://jdd-webmaster.github.io/geo-location/).
 
 ## Setup (API)
 
@@ -274,7 +277,7 @@ curl https://nigeria.jamiuadewaleyusuf.com/api/v1/states/lagos/bounds
 
 #### `GET /api/v1/lgas`
 
-All ~774 LGAs nationwide.
+All 764 LGAs in the current dataset.
 
 | Param | Type | Required | Description |
 |-------|------|----------|-------------|

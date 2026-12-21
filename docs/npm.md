@@ -8,10 +8,12 @@ permalink: /npm/
 
 `@uselodger/nigeria-locations` is the local/offline JavaScript companion to the Nigeria Locations API. It ships the dataset and helper functions in the package, so lookups are fast and work without network access.
 
+The [npm package README](https://www.npmjs.com/package/@uselodger/nigeria-locations) is the canonical package reference and is self-contained. This page mirrors it for the docs site.
+
 - Package: `@uselodger/nigeria-locations`
-- Public docs: <https://jdd-webmaster.github.io/geo-location/>
+- npm: <https://www.npmjs.com/package/@uselodger/nigeria-locations>
+- Hosted API + project site: <https://nigeria.jamiuadewaleyusuf.com>
 - Source: <https://github.com/JDD-Webmaster/geo-location/tree/main/packages/nigeria-locations>
-- npm: <https://www.npmjs.com/package/@uselodger/nigeria-locations> (after first publish)
 
 ## Install
 
@@ -121,7 +123,7 @@ const { getCountry } = require('@uselodger/nigeria-locations/countries');
 | Global countries | 250 | `countries`, `getCountries()` |
 | Global states/provinces | 5,000+ | `countryStates`, `getCountryStates()` |
 
-Data source and license details: [Data & attribution](/geo-location/data/).
+Data source and license details: [Data & attribution](/geo-location/data/). The bundled Nigeria dataset currently contains 764 LGAs.
 
 ## Nigerian states
 

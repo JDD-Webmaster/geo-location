@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nigeria Locations API — Free Nigerian Geo-Data for Developers</title>
-    <meta name="description" content="Free, open API providing all 36 Nigerian states + FCT, 774 LGAs, coordinates, postal codes, geopolitical zones, routing, geocoding and proximity search. Built by Nigerian developers, for Nigerian developers.">
-    <meta name="keywords" content="Nigeria API, Nigerian states, LGA API, postal codes Nigeria, Nigerian locations, geolocation Nigeria, Nigerian maps, geocoding Nigeria">
-    <meta property="og:title" content="Nigeria Locations API">
-    <meta property="og:description" content="Free Nigerian geo-data API: states, LGAs, coordinates, postal codes, routing, geocoding, proximity search.">
+    <title>Nigeria Locations API + NPM Package — Free Geo-Data for Developers</title>
+    <meta name="description" content="Free, open API and npm package providing 36 Nigerian states + FCT, 764 LGAs, 250 global countries, coordinates, postal codes, geo zones, routing, geocoding, and proximity search.">
+    <meta name="keywords" content="Nigeria API, Nigerian states, LGA API, postal codes Nigeria, Nigerian locations, geolocation Nigeria, Nigerian maps, geocoding Nigeria, npm, @@uselodger/nigeria-locations">
+    <meta property="og:title" content="Nigeria Locations API + NPM Package">
+    <meta property="og:description" content="Free Nigerian geo-data API and npm package: states, LGAs, countries, coordinates, postal codes, routing, geocoding, proximity search.">
     <meta property="og:url" content="https://nigeria.jamiuadewaleyusuf.com">
     <meta property="og:type" content="website">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -487,6 +487,10 @@
 <hr class="divider">
 
 @include('components.endpoints')
+
+<hr class="divider">
+
+@include('components.npm')
 
 <hr class="divider">
 
