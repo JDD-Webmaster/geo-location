@@ -8,9 +8,10 @@
  *   npm run release -- major  # 0.2.0 -> 1.0.0
  *   npm run release -- 1.2.3  # explicit version
  *
- * The script verifies data/tests, asks npm to bump the version and create a
- * `v<version>` tag (or creates one for the current version with `first`), then
- * pushes both `main` and the tag. Pushing the tag triggers
+ * The script verifies data/tests, bumps the version without relying on npm's
+ * git behavior from a subdirectory, commits the version file, creates a
+ * `v<version>` tag (or tags the current version with `first`), then pushes
+ * both `main` and the tag. Pushing the tag triggers
  * .github/workflows/publish-npm.yml.
  */
 import { execFileSync } from 'node:child_process';
@@ -79,12 +80,24 @@ if (first) {
   ], repoRoot);
 } else {
   console.log(`==> Bumping version (${requested}) and creating tag`);
-  run('npm', [
-    'version',
-    requested,
+  run('npm', ['version', requested, '--no-git-tag-version']);
+
+  const nextVersion = JSON.parse(readFileSync(packageJsonPath, 'utf8')).version;
+  const nextTag = `v${nextVersion}`;
+
+  run('git', ['add', 'packages/nigeria-locations/package.json'], repoRoot);
+  run('git', [
+    'commit',
     '-m',
-    'chore: release @uselodger/nigeria-locations@%s',
-  ]);
+    `chore: release @uselodger/nigeria-locations@${nextVersion}`,
+  ], repoRoot);
+  run('git', [
+    'tag',
+    '-a',
+    nextTag,
+    '-m',
+    `Release @uselodger/nigeria-locations@${nextVersion}`,
+  ], repoRoot);
 }
 
 const version = first

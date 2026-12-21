@@ -1,6 +1,6 @@
 {
   "name": "@uselodger/nigeria-locations",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Nigeria states, LGAs, postal codes, coordinates, geopolitical zones, global countries/states, and geo utilities. Zero-dependency offline dataset powering the Nigeria Locations API.",
   "license": "MIT AND ODbL-1.0",
   "type": "module",
