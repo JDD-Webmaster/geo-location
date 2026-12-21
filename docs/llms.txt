@@ -1,0 +1,23 @@
+# Nigeria Locations — documentation
+
+> Public documentation for the Nigeria Locations API (free Laravel HTTP API for Nigerian geo-data, geocoding, routing, distance, and global countries/states) and the @uselodger/nigeria-locations npm package (zero-dependency, offline Nigerian + global location data for JS/TS).
+
+## Pages
+
+- [Home](https://jdd-webmaster.github.io/geo-location/): overview and when to use the API vs. the npm package
+- [NPM usage guide](https://jdd-webmaster.github.io/geo-location/npm/): installing and using @uselodger/nigeria-locations
+- [API reference](https://jdd-webmaster.github.io/geo-location/api/): all endpoints, parameters, and the JSON response envelope
+- [Deployment & npm publishing](https://jdd-webmaster.github.io/geo-location/deployment/): how the API, docs, and npm package are each deployed
+- [Data & attribution](https://jdd-webmaster.github.io/geo-location/data/): data sources, coverage, and licenses
+
+## Related
+
+- Live API and project site: https://nigeria.jamiuadewaleyusuf.com
+- API base URL: https://nigeria.jamiuadewaleyusuf.com/api/v1
+- OpenAPI spec: https://nigeria.jamiuadewaleyusuf.com/openapi.json
+- npm package: https://www.npmjs.com/package/@uselodger/nigeria-locations
+- Source (monorepo): https://github.com/JDD-Webmaster/geo-location
+
+## Notes
+
+- Code is MIT licensed. Bundled geographic data is primarily ODbL v1.0 with attribution — see the Data & attribution page.

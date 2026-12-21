@@ -1,5 +1,6 @@
 ---
 title: API reference
+description: Full reference for the Nigeria Locations API — all endpoints, parameters, and the JSON response envelope, no API key required.
 nav_order: 3
 permalink: /api/
 ---

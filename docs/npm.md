@@ -1,5 +1,6 @@
 ---
 title: NPM usage guide
+description: How to install and use @uselodger/nigeria-locations, the offline JavaScript/TypeScript companion to the Nigeria Locations API.
 nav_order: 2
 permalink: /npm/
 ---

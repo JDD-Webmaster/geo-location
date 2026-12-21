@@ -1,5 +1,6 @@
 ---
 title: Data & attribution
+description: Where the Nigeria Locations dataset comes from — states, LGAs, postal codes, coordinates, geo zones, and global country data, with licenses and attribution.
 nav_order: 5
 permalink: /data/
 ---

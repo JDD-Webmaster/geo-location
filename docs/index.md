@@ -1,5 +1,6 @@
 ---
 title: Home
+description: Public documentation for the Nigeria Locations API and the @uselodger/nigeria-locations npm package — free Nigerian states, LGAs, postal codes, coordinates, geocoding, routing, and global country data.
 nav_order: 1
 permalink: /
 ---

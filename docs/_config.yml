@@ -4,3 +4,24 @@ url: https://jdd-webmaster.github.io
 baseurl: /geo-location
 theme: jekyll-theme-primer
 markdown: kramdown
+lang: en
+
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+# jekyll-seo-tag
+logo: /og-image.png
+author: Jamiu Adewale Yusuf
+social:
+  name: Nigeria Locations API
+  links:
+    - https://nigeria.jamiuadewaleyusuf.com
+    - https://github.com/JDD-Webmaster/geo-location
+    - https://www.npmjs.com/package/@uselodger/nigeria-locations
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: /og-image.png

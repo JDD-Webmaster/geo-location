@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://jdd-webmaster.github.io/geo-location/sitemap.xml

@@ -1,5 +1,6 @@
 ---
 title: Deployment & npm publishing
+description: How the Laravel API, public docs, and @uselodger/nigeria-locations npm package are each deployed from this monorepo.
 nav_order: 4
 permalink: /deployment/
 ---
