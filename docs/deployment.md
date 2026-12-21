@@ -312,7 +312,8 @@ php artisan test --filter=CountryEndpointsTest
 |---|---|---|
 | `npm ERR! 403 Forbidden` | No publish rights or wrong org scope | Check `npm whoami`; confirm org membership; use `--access public`. |
 | `npm ERR! 401 Unauthorized` | Expired login/token | `npm login` or refresh `NPM_TOKEN`. |
-| `npm ERR! code EOTP` / 2FA prompt in CI | OIDC not configured or token lacks automation rights | Configure trusted publishing or use an automation token. |
+| `npm ERR! code EOTP` / 2FA prompt in CI | OIDC not configured or token lacks automation rights | Configure trusted publishing or use an automation token. A local publish still needs you to approve the browser/OTP prompt. |
+| Publish workflow fails with `ENEEDAUTH` | Trusted publishing is not configured and `NPM_TOKEN` is absent | Configure npm trusted publishing for `publish-npm.yml`, or add an `NPM_TOKEN` repository secret. |
 | `Version already exists` | Version bump missing | `npm version patch/minor/major`. |
 | Tag mismatches package version | Tag created before `npm version` | Recreate the tag from the corrected commit. |
 | Docs 404 after first setup | Pages source not set to GitHub Actions | Settings → Pages → Source → GitHub Actions. |
