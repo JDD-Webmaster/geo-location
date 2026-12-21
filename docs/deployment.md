@@ -1,0 +1,306 @@
+---
+title: Deployment & npm publishing
+nav_order: 4
+permalink: /deployment/
+---
+
+# Deployment & npm publishing
+
+This monorepo has three deployable outputs:
+
+| Output | Where it lives | How it is published |
+|---|---|---|
+| Laravel API | repo root | `.github/workflows/deploy.yml` on push to `main` |
+| Public docs | `docs/` | `.github/workflows/deploy-docs.yml` to GitHub Pages on push to `main` |
+| npm package | `packages/nigeria-locations/` | `.github/workflows/publish-npm.yml` on `v*` tag, or manually from your machine |
+
+This guide assumes the npm organization is **`uselodger`** and the package is **`@uselodger/nigeria-locations`**.
+
+## 1. API deployment (Laravel)
+
+The existing deploy workflow runs on every push to `main`, pulls the code on the VPS, rebuilds the Docker image, runs migrations, and caches Laravel config/routes/views.
+
+### What changed for the global-country data
+
+The API now has two additional tables:
+
+- `countries`
+- `country_states`
+
+The deploy workflow has been updated to seed them after migrations:
+
+```bash
+php artisan migrate --force
+php artisan db:seed --class=CountrySeeder --force
+php artisan db:seed --class=CountryStateSeeder --force
+```
+
+Both seeders are idempotent (`updateOrCreate`), so repeated deploys are safe. Seeding is fast (250 countries + 5,000+ states).
+
+### Manual API deploy (if needed)
+
+On the server:
+
+```bash
+cd /home/adewale/apps/nigeria-api
+git pull origin main
+
+DOCKER_BUILDKIT=1 docker compose -f /home/adewale/docker/docker-compose.nigeria.yml up -d --build api-nigeria
+
+docker exec api-nigeria php artisan migrate --force
+docker exec api-nigeria php artisan db:seed --class=CountrySeeder --force
+docker exec api-nigeria php artisan db:seed --class=CountryStateSeeder --force
+
+docker exec api-nigeria php artisan config:cache
+docker exec api-nigeria php artisan route:cache
+docker exec api-nigeria php artisan view:cache
+docker exec api-nigeria php artisan event:cache
+```
+
+Verify:
+
+```bash
+curl https://nigeria.jamiuadewaleyusuf.com/api/v1/countries/NG
+curl https://nigeria.jamiuadewaleyusuf.com/api/v1/countries/NG/states
+```
+
+## 2. Public documentation (GitHub Pages)
+
+The docs are Markdown files in `docs/`. A workflow builds them with Jekyll and deploys to GitHub Pages.
+
+### One-time setup
+
+1. In the GitHub repo, go to **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Push `main` (or run the workflow manually).
+
+### Expected public URL
+
+<https://jdd-webmaster.github.io/geo-location/>
+
+Pages use `docs/_config.yml` with `baseurl: /geo-location`.
+
+### Verify
+
+```bash
+curl -I https://jdd-webmaster.github.io/geo-location/
+```
+
+Or manually run the workflow from **Actions → Deploy docs → Run workflow**.
+
+## 3. npm publishing
+
+### Prerequisites
+
+- You are a member/owner of the `uselodger` npm organization with publish rights.
+- You are logged in locally:
+
+```bash
+npm whoami
+```
+
+- If not logged in:
+
+```bash
+npm login
+```
+
+- 2FA is enabled on the npm account (recommended/required for publish).
+- The working tree is clean and tests pass.
+
+### Pre-publish checks
+
+From the package directory:
+
+```bash
+cd packages/nigeria-locations
+
+# Regenerate data from canonical repo sources
+npm run build:data
+
+# Run all tests
+npm test
+
+# Inspect exactly what will be published
+npm pack --dry-run
+```
+
+Confirm `package.json`:
+
+```json
+{
+  "name": "@uselodger/nigeria-locations",
+  "version": "0.1.0",
+  "publishConfig": { "access": "public" }
+}
+```
+
+The `publishConfig.access` setting makes scoped packages public. You can also pass `--access public` explicitly.
+
+### Local one-time publish
+
+```bash
+cd packages/nigeria-locations
+
+npm version patch   # or minor / major / a specific version: npm version 0.2.0
+npm publish --access public
+```
+
+For a first publish, `npm version` is optional if `0.1.0` is correct. If the version already exists on npm, bump it first.
+
+Verify:
+
+```bash
+npm view @uselodger/nigeria-locations version
+npm view @uselodger/nigeria-locations dist-tags --json
+
+# Install in a scratch project
+mkdir -p /tmp/npm-check && cd /tmp/npm-check
+npm init -y
+npm install @uselodger/nigeria-locations
+node -e "const p=require('@uselodger/nigeria-locations'); console.log(p.getCountry('NG').name, p.getCountryStates('NG').length)"
+```
+
+### Publish via GitHub Actions (recommended)
+
+Workflow: `.github/workflows/publish-npm.yml`
+
+It runs on tags matching `v*` (for example `v0.1.0`) and can also be triggered manually.
+
+#### Option A — npm trusted publishing (OIDC, no long-lived token)
+
+1. Publish the package once manually if it does not exist yet, or ask an org admin to create it.
+2. On npmjs.com, open the package → **Settings → Trusted publishing**.
+3. Add a publisher:
+   - GitHub repository: `JDD-Webmaster/geo-location`
+   - Workflow file: `publish-npm.yml`
+   - GitHub environment: `npm-publish`
+4. In GitHub, ensure the `npm-publish` environment exists or let the workflow create it on first run.
+5. Commit and push the tag:
+
+```bash
+npm version patch -m "chore: release @uselodger/nigeria-locations@%s"
+git tag v$(node -p "require('./packages/nigeria-locations/package.json').version")
+git push origin main
+git push origin --tags
+```
+
+The workflow uses `id-token: write` and `npm publish --provenance`.
+
+#### Option B — token fallback
+
+If trusted publishing is not configured:
+
+1. Create an npm automation token with publish access to `@uselodger`.
+2. Add it as a GitHub secret named `NPM_TOKEN`.
+3. Run the same `v*` tag workflow. The workflow sets `NODE_AUTH_TOKEN` from the secret.
+
+> The workflow checks that the tag version matches `packages/nigeria-locations/package.json` before publishing, so `v0.2.0` must have `"version": "0.2.0"`.
+
+### Verify the published package
+
+```bash
+npm view @uselodger/nigeria-locations
+npm view @uselodger/nigeria-locations files --json
+npm view @uselodger/nigeria-locations@0.1.0 dist.tarball
+```
+
+Open the public pages:
+
+- <https://www.npmjs.com/package/@uselodger/nigeria-locations>
+- <https://jdd-webmaster.github.io/geo-location/>
+
+## 4. Versioning policy
+
+Use semantic versioning:
+
+| Change | Version bump | Example |
+|---|---|---|
+| Bug fix, data correction | `patch` | `0.1.0 → 0.1.1` |
+| New endpoints/helper functions, backwards-compatible | `minor` | `0.1.1 → 0.2.0` |
+| Breaking API/function behavior | `major` | `0.2.0 → 1.0.0` |
+
+Data refreshes that add rows are usually `minor`; corrections to wrong values are usually `patch`.
+
+## 5. Rollback and deprecation
+
+Do not unpublish unless absolutely necessary; consumers may have locked versions.
+
+Preferred approach:
+
+```bash
+npm deprecate @uselodger/nigeria-locations@0.1.0 "Use 0.1.1; 0.1.0 has incorrect LGA postal data."
+npm version patch
+npm publish --access public
+```
+
+If you must unpublish (within npm's window):
+
+```bash
+npm unpublish @uselodger/nigeria-locations@0.1.0
+```
+
+## 6. Data update checklist
+
+When source data changes:
+
+1. Update canonical data:
+   - Nigeria seeders: `database/seeders/StateSeeder.php`, `database/seeders/LgaSeeder.php`
+   - Global datasets: `database/data/countries.json`, `database/data/country-states.json`
+2. Regenerate package data:
+
+```bash
+cd packages/nigeria-locations
+npm run build:data
+npm test
+```
+
+3. Run API tests:
+
+```bash
+php artisan test --filter=CountryEndpointsTest
+```
+
+4. Update docs if counts/shapes changed:
+   - `docs/npm.md`
+   - `docs/api.md`
+   - `docs/data.md`
+   - `packages/nigeria-locations/README.md`
+5. Commit, tag, publish.
+
+## 7. Troubleshooting
+
+| Problem | Likely cause | Fix |
+|---|---|---|
+| `npm ERR! 403 Forbidden` | No publish rights or wrong org scope | Check `npm whoami`; confirm org membership; use `--access public`. |
+| `npm ERR! 401 Unauthorized` | Expired login/token | `npm login` or refresh `NPM_TOKEN`. |
+| `npm ERR! code EOTP` / 2FA prompt in CI | OIDC not configured or token lacks automation rights | Configure trusted publishing or use an automation token. |
+| `Version already exists` | Version bump missing | `npm version patch/minor/major`. |
+| Tag mismatches package version | Tag created before `npm version` | Recreate the tag from the corrected commit. |
+| Docs 404 after first setup | Pages source not set to GitHub Actions | Settings → Pages → Source → GitHub Actions. |
+| API returns no country data after deploy | Seeders not run | Run both `CountrySeeder` and `CountryStateSeeder` on the server. |
+
+## 8. Quick release checklist
+
+```bash
+# 1. From repo root
+git status                       # clean
+
+# 2. Package checks
+cd packages/nigeria-locations
+npm run build:data
+npm test
+npm pack --dry-run
+
+# 3. API checks (from repo root)
+cd ../..
+php artisan test --filter=CountryEndpointsTest
+
+# 4. Version + publish
+cd packages/nigeria-locations
+npm version patch
+npm publish --access public
+
+# 5. Verify
+npm view @uselodger/nigeria-locations version
+```

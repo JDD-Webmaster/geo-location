@@ -6,6 +6,7 @@ and proximity search. No API key. No cost. No nonsense.
 
 **Live:** [https://nigeria.jamiuadewaleyusuf.com](https://nigeria.jamiuadewaleyusuf.com)
 **Base URL:** `https://nigeria.jamiuadewaleyusuf.com/api/v1`
+**Docs (GitHub Pages):** [https://jdd-webmaster.github.io/geo-location/](https://jdd-webmaster.github.io/geo-location/)
 
 > Also available as an npm package for local/offline use: [`@uselodger/nigeria-locations`](./packages/nigeria-locations) (same dataset, zero deps, ESM + CJS + TypeScript types).
 
@@ -40,13 +41,15 @@ This API solves all of them once, correctly, and shares the solution.
 | Data | Coverage |
 |------|----------|
 | States | All 36 + FCT (37 total) |
-| LGAs | ~774 across all states |
+| LGAs | 764 across all states |
 | Coordinates (States) | ✅ All — centroid lat/lng |
 | Coordinates (LGAs) | ✅ All — centroid of headquarters town |
 | Postal Codes | ✅ All LGAs — NIPOST 6-digit format |
 | Geopolitical Zones | ✅ All 6 — NC, NE, NW, SE, SS, SW |
 | ISO Codes | ✅ ISO 3166-2:NG for all states |
 | State Capitals | ✅ All |
+| Global Countries | ✅ 250 with ISO2/ISO3, phone codes, currency, capital, timezone, translations, emoji |
+| Global States/Provinces | ✅ 5,000+ across all countries |
 
 **Data sources:**
 - State/LGA names: Nigerian Federal Government official classification
@@ -54,6 +57,7 @@ This API solves all of them once, correctly, and shares the solution.
 - Postal codes: NIPOST official 6-digit format
 - ISO codes: ISO 3166-2:NG
 - Geopolitical zones: Federal Government standard classification
+- Global countries/states: [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database) — ODbL v1.0, attribution required ([details](./docs/data.md))
 
 ---
 
@@ -66,15 +70,28 @@ npm install @uselodger/nigeria-locations
 ```
 
 ```js
-import { getStates, getState, getLgas, searchLgas, nearby } from '@uselodger/nigeria-locations';
+import {
+  getStates, getState, getLgas, searchLgas, nearby,
+  getCountries, getCountry, getCountryStates, getCountryState,
+} from '@uselodger/nigeria-locations';
 
 getState('lagos');                         // slug, name, or ISO code
 getLgas({ state: 'Lagos' });
 searchLgas('ikeja');
 nearby({ lat: 6.45, lng: 3.39, radiusKm: 30 });
+
+getCountry('NG');                          // ISO2, ISO3, numeric code, or name
+getCountryStates('NG');                    // global states/provinces for Nigeria
+getCountryState('NG', 'abia');
 ```
 
-See [`packages/nigeria-locations/README.md`](./packages/nigeria-locations/README.md) for the full API.
+**Detailed usage guides:** [Public npm guide](https://jdd-webmaster.github.io/geo-location/npm/) ·
+[Package README](./packages/nigeria-locations/README.md) ·
+[NPM publishing instructions](https://jdd-webmaster.github.io/geo-location/deployment/)
+
+Subpath imports are available: `@uselodger/nigeria-locations/states`, `/lgas`, `/countries`, `/country-states`.
+
+For the complete public reference (API endpoints, data licensing, deployment, and npm publishing), see [the documentation site](https://jdd-webmaster.github.io/geo-location/).
 
 ## Setup (API)
 
@@ -107,8 +124,8 @@ php artisan migrate
 php artisan db:seed
 
 # 7. Verify
-php artisan tinker --execute="echo 'States: '.App\Models\State::count().' | LGAs: '.App\Models\Lga::count();"
-# Expected: States: 37 | LGAs: ~774
+php artisan tinker --execute="echo 'States: '.App\Models\State::count().' | LGAs: '.App\Models\Lga::count().' | Countries: '.App\Models\Country::count().' | Country states: '.App\Models\CountryState::count();"
+# Expected: States: 37 | LGAs: 764 | Countries: 250 | Country states: 5000+
 
 # 8. Cache for production
 php artisan config:cache && php artisan route:cache && php artisan view:cache
@@ -643,6 +660,10 @@ curl -X POST https://nigeria.jamiuadewaleyusuf.com/api/v1/distance/matrix \
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
+| GET | `/countries` | All 250 countries (filters: `region`, `subregion`, `q`, `limit`) |
+| GET | `/countries/{code}` | Country by ISO2, ISO3, numeric code, or name |
+| GET | `/countries/{code}/states` | Global states/provinces for a country |
+| GET | `/countries/{code}/states/{state}` | Single global state/province by code or name |
 | GET | `/states` | All states (optional `?geo_zone=`) |
 | GET | `/states/{slug}` | Single state |
 | GET | `/states/{slug}/lgas` | LGAs for a state |
@@ -847,7 +868,7 @@ certbot --nginx -d nigeria.jamiuadewaleyusuf.com
 
 ## License
 
-MIT — free for personal and commercial use.
+Code is MIT — free for personal and commercial use. Bundled geographic data has separate licenses: the Nigeria dataset sources are listed above, and the global country/state dataset is ODbL v1.0 with attribution to the [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database). See [data attribution](./docs/data.md) and [third-party notices](./packages/nigeria-locations/THIRD_PARTY_NOTICES.md).
 
 ---
 

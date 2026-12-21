@@ -37,6 +37,10 @@ jobs:
             echo "==> Running migrations..."
             docker exec api-nigeria php artisan migrate --force
 
+            echo "==> Seeding global country/state data..."
+            docker exec api-nigeria php artisan db:seed --class=CountrySeeder --force
+            docker exec api-nigeria php artisan db:seed --class=CountryStateSeeder --force
+
             echo "==> Caching..."
             docker exec api-nigeria php artisan config:cache
             docker exec api-nigeria php artisan route:cache

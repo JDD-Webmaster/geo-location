@@ -1,32 +1,46 @@
 {
   "name": "@uselodger/nigeria-locations",
   "version": "0.1.0",
-  "description": "Nigeria states, LGAs, postal codes, coordinates, geopolitical zones, and geo utilities. Zero-dependency offline dataset powering the Nigeria Locations API.",
-  "license": "MIT",
+  "description": "Nigeria states, LGAs, postal codes, coordinates, geopolitical zones, global countries/states, and geo utilities. Zero-dependency offline dataset powering the Nigeria Locations API.",
+  "license": "MIT AND ODbL-1.0",
   "type": "module",
   "main": "./src/index.cjs",
   "module": "./src/index.js",
   "types": "./src/index.d.ts",
   "exports": {
     ".": {
+      "types": "./src/index.d.ts",
       "import": "./src/index.js",
-      "require": "./src/index.cjs",
-      "types": "./src/index.d.ts"
+      "require": "./src/index.cjs"
     },
     "./states": {
+      "types": "./src/index.d.ts",
       "import": "./src/states.js",
       "require": "./src/states.cjs"
     },
     "./lgas": {
+      "types": "./src/index.d.ts",
       "import": "./src/lgas.js",
       "require": "./src/lgas.cjs"
+    },
+    "./countries": {
+      "types": "./src/countries.d.ts",
+      "import": "./src/countries.js",
+      "require": "./src/countries.cjs"
+    },
+    "./country-states": {
+      "types": "./src/country-states.d.ts",
+      "import": "./src/country-states.js",
+      "require": "./src/country-states.cjs"
     },
     "./package.json": "./package.json"
   },
   "files": [
     "src",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "data-attribution"
   ],
   "sideEffects": false,
   "keywords": [
@@ -35,6 +49,11 @@
     "nigeria-lgas",
     "lga",
     "states",
+    "countries",
+    "country-states",
+    "country-code",
+    "phone-code",
+    "currency",
     "locations",
     "geo",
     "geolocation",
@@ -52,13 +71,14 @@
   "bugs": {
     "url": "https://github.com/JDD-Webmaster/geo-location/issues"
   },
-  "homepage": "https://github.com/JDD-Webmaster/geo-location/tree/main/packages/nigeria-locations",
+  "homepage": "https://jdd-webmaster.github.io/geo-location/",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "build:data": "node scripts/build-data.mjs"
+    "build:data": "node scripts/build-data.mjs",
+    "prepublishOnly": "node scripts/build-data.mjs && node --test"
   },
   "publishConfig": {
     "access": "public"

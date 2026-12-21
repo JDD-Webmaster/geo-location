@@ -1,26 +1,27 @@
 # @uselodger/nigeria-locations
 
-Nigeria location data and geo utilities for JavaScript/TypeScript.
+Nigeria location data, global countries/states, and geo utilities for JavaScript/TypeScript.
 
-This package bundles the official Nigeria Locations dataset used by the [Nigeria Locations API](https://nigeria.jamiuadewaleyusuf.com): **37 states + FCT**, **764 LGAs**, coordinates, postal codes, geopolitical zones, and practical geo helpers.
+This package bundles the data used by the [Nigeria Locations API](https://nigeria.jamiuadewaleyusuf.com): **37 Nigerian states + FCT**, **764 LGAs**, coordinates, postal codes, geopolitical zones, **250 global countries**, and **5,000+ global states/provinces**.
 
-It is designed for apps that need Nigerian location data **in-process** (no HTTP call, no API key, no rate limit) — for dropdowns, validation, address forms, KYC flows, logistics matching, analytics, and geo lookups.
+Use it for in-process lookups — no HTTP request, no API key, no rate limit.
+
+- **Full usage guide:** <https://jdd-webmaster.github.io/geo-location/npm/>
+- **API reference:** <https://jdd-webmaster.github.io/geo-location/api/>
+- **NPM deployment instructions:** <https://jdd-webmaster.github.io/geo-location/deployment/>
+- **Source:** <https://github.com/JDD-Webmaster/geo-location/tree/main/packages/nigeria-locations>
+- **npm:** <https://www.npmjs.com/package/@uselodger/nigeria-locations> (after first publish)
+
+> Use this package for local/offline data and Haversine geo helpers. Use the hosted API for geocoding (Nominatim), road routing (OSRM), or non-JS clients.
 
 ## Highlights
 
-- **Complete local dataset** — 36 states + FCT and 764 LGAs.
-- **Zero dependencies** — plain JavaScript + JSON data.
-- **Works in Node.js** — ESM and CommonJS builds included.
-- **TypeScript-ready** — bundled `.d.ts` types.
-- **Offline/fast** — data ships with the package; lookups are simple in-memory filters.
-- **Geo utilities included** — Haversine distance, nearby search, coordinate validation, postal-code lookup.
-- **Same source of truth as the API** — data is generated from this repo's Laravel seeders.
-
-> **When to use the package vs the hosted API**
-> - Use **this package** for local/offline data: states, LGAs, zones, postal codes, nearby/distance calculations, coordinate validation.
-> - Use the **hosted API** when you need server-side HTTP access, geocoding (`/geocode/*`), road routing (`/route`), or a single central service shared by non-JS clients. API docs: https://nigeria.jamiuadewaleyusuf.com
-
----
+- 37 Nigerian states/FCT, 764 LGAs, 6 geopolitical zones, NIPOST postal codes.
+- 250 countries with ISO2/ISO3, phone codes, currency, capital, timezone, translations, emoji.
+- 5,000+ global states/provinces with codes and coordinates.
+- Zero runtime dependencies; ESM + CommonJS + TypeScript types.
+- Subpath entry points: `/states`, `/lgas`, `/countries`, `/country-states`.
+- Data generated from this monorepo's canonical seeders/data files.
 
 ## Installation
 
@@ -36,9 +37,7 @@ pnpm add @uselodger/nigeria-locations
 yarn add @uselodger/nigeria-locations
 ```
 
-**Requirements:** Node.js `>=18` (as declared in `package.json`). The package uses standard ESM/CJS and has no runtime dependencies.
-
----
+Requires Node.js `>=18`.
 
 ## Quick start
 
@@ -46,477 +45,311 @@ yarn add @uselodger/nigeria-locations
 
 ```js
 import {
-  getStates,
-  getState,
-  getLgas,
-  searchLgas,
-  lookupPostalCode,
-  nearby,
-  distanceBetween,
+  getStates, getState, getLgas, searchLgas,
+  getCountries, getCountry, getCountryStates,
+  lookupPostalCode, nearby, distanceBetween, validateCoordinates,
 } from '@uselodger/nigeria-locations';
 
-const lagos = getState('lagos');
-console.log(lagos);
-// { name: 'Lagos', slug: 'lagos', capital: 'Ikeja', geo_zone: 'SW', ... }
+getState('lagos');                      // slug, name, or ISO code (NG-LA)
+getLgas({ state: 'Lagos' });
+searchLgas('ikeja');
 
-const lgas = getLgas({ state: 'Lagos' });
-console.log(lgas.length); // 20
+getCountry('NG');                       // ISO2, ISO3, numeric code, or name
+getCountry('NGA');
+getCountryStates('NG').length;          // 37
+getCountryStates('NG', { state_code: 'AB' });
 
-const results = searchLgas('ikeja');
-console.log(results[0].name); // 'Ikeja'
-
-const closest = nearby({ lat: 6.45, lng: 3.39, radiusKm: 25, limit: 5 });
-console.log(closest.map((x) => `${x.name} (${x.distance_km} km)`));
+lookupPostalCode('100281');
+nearby({ lat: 6.45, lng: 3.39, radiusKm: 30, limit: 5 });
+distanceBetween('ikeja', 'lekki');
+validateCoordinates(6.45, 3.39);
 ```
 
 ### CommonJS
 
 ```js
 const {
-  getState,
-  getLgasByState,
-  distanceBetween,
+  getState, getLgasByState, getCountry, getCountryStates, distanceBetween,
 } = require('@uselodger/nigeria-locations');
 
-const state = getState('NG-FC'); // FCT by ISO code
-const lgas = getLgasByState('fct');
-const dist = distanceBetween('ikeja', 'abama'); // LGA slug/name or {lat,lng}
+const lagos = getState('NG-LA');
+const lgas = getLgasByState('lagos');
+const nigeria = getCountry('Nigeria');
+const states = getCountryStates('NG');
+const distance = distanceBetween('ikeja', 'lekki');
 ```
 
 ### TypeScript
 
-Types are bundled and exported automatically.
-
 ```ts
 import {
-  getState,
-  nearby,
-  type State,
-  type Lga,
-  type NearbyResult,
+  getCountry, getCountryStates, getState,
+  type Country, type CountryState, type State, type Lga,
 } from '@uselodger/nigeria-locations';
 
-const state: State | null = getState('Lagos');
-const close: NearbyResult<Lga>[] = nearby({ lat: 6.45, lng: 3.39, radiusKm: 10 });
+const nigeria: Country | null = getCountry('NG');
+const states: CountryState[] = getCountryStates('NG') ?? [];
+const lagos: State | null = getState('lagos');
 ```
 
----
+### Subpath imports
+
+```js
+import { getStates, getState } from '@uselodger/nigeria-locations/states';
+import { getLgas, searchLgas } from '@uselodger/nigeria-locations/lgas';
+import { getCountries, getCountry } from '@uselodger/nigeria-locations/countries';
+import { getCountryStates, getCountryState } from '@uselodger/nigeria-locations/country-states';
+```
+
+CommonJS subpaths work too:
+
+```js
+const { getCountry } = require('@uselodger/nigeria-locations/countries');
+```
 
 ## Data coverage
 
-| Data | Coverage | Notes |
+| Dataset | Count | Entry point |
 |---|---:|---|
-| States | 37 | 36 states + FCT |
-| LGAs | 764 | Across all states |
-| Coordinates | States + LGAs | Centroid lat/lng |
-| Postal codes | LGAs | NIPOST 6-digit format |
-| Geopolitical zones | 6 | NC, NE, NW, SE, SS, SW |
-| ISO codes | 37 | ISO 3166-2:NG (e.g. `NG-LA`) |
-| Capitals | 37 | State capitals / FCT seat |
+| Nigerian states + FCT | 37 | `states`, `getStates()`, `getState()` |
+| Nigerian LGAs | 764 | `lgas`, `getLgas()`, `getLga()` |
+| Geopolitical zones | 6 | `getGeoZones()` |
+| Global countries | 250 | `countries`, `getCountries()` |
+| Global states/provinces | 5,000+ | `countryStates`, `getCountryStates()` |
 
-Data sources (as documented by the project): Nigerian Federal Government state/LGA classification, GeoNames/OpenStreetMap centroids, NIPOST postal-code format, ISO 3166-2:NG, and standard geopolitical-zone classification.
+Full coverage and license details: <https://jdd-webmaster.github.io/geo-location/data/>.
 
----
+## Data shapes
 
-## Data model
-
-### State
+### State (Nigeria-specific)
 
 ```ts
 interface State {
-  name: string;         // "Lagos"
-  slug: string;         // "lagos"
-  capital: string;      // "Ikeja"
+  name: string; slug: string; capital: string;
   geo_zone: 'NC' | 'NE' | 'NW' | 'SE' | 'SS' | 'SW';
-  geo_zone_full: string; // "South West"
-  lat: number;
-  lng: number;
-  postal_prefix: string; // "100"
-  iso_code: string;      // "NG-LA"
-  country_code: 'NG';
+  geo_zone_full: string;
+  lat: number; lng: number;
+  postal_prefix: string; iso_code: string; country_code: 'NG';
 }
 ```
 
-### LGA
+### LGA (Nigeria-specific)
 
 ```ts
 interface Lga {
-  name: string;         // "Ikeja"
-  slug: string;         // "ikeja"
-  state: string;        // "Lagos"
-  state_slug: string;   // "lagos"
-  lat: number;
-  lng: number;
-  postal_code: string;  // "100281"
-  country_code: 'NG';
+  name: string; slug: string; state: string; state_slug: string;
+  lat: number; lng: number; postal_code: string; country_code: 'NG';
 }
 ```
 
-### Geopolitical zones
+### Country (global)
 
-| Code | Name |
-|---|---|
-| `NC` | North Central |
-| `NE` | North East |
-| `NW` | North West |
-| `SE` | South East |
-| `SS` | South South |
-| `SW` | South West |
+```ts
+interface Country {
+  id: number; name: string; iso2: string; iso3: string;
+  numeric_code: string; phone_code: string;
+  capital: string; currency: string; currency_name: string; currency_symbol: string;
+  tld: string; native: string; region: string; subregion: string;
+  nationality: string; timezones: CountryTimezone[];
+  translations: Record<string, string>;
+  latitude: number; longitude: number; emoji: string; emojiU: string;
+}
+```
 
----
+### CountryState (global)
+
+```ts
+interface CountryState {
+  id: number; name: string; country_id: number;
+  country_code: string; country_name: string;
+  state_code: string; type: string | null;
+  latitude: number; longitude: number;
+}
+```
 
 ## API reference
 
-All functions are pure/local (no network I/O). They return new arrays where applicable; the bundled `states`/`lgas` data objects themselves should be treated as read-only.
-
-### States
+### Nigerian states
 
 #### `getStates(options?)`
 
-Returns all states.
-
 ```js
-getStates();
-// => State[] (37 items)
-
-getStates({ geo_zone: 'SW' });
-// => State[] (6 states in South West)
-
-getStates({ geo_zone: 'South West' });
-// => same result (accepts code or full name)
+getStates();                             // State[] (37)
+getStates({ geo_zone: 'SW' });           // 6 states
+getStates({ geo_zone: 'South West' });   // same
+getStates({ geo_zone: 'XX' });           // []
 ```
 
-**Options**
-- `geo_zone?: string` — filter by zone code (`NC`, `NE`, `NW`, `SE`, `SS`, `SW`) or zone name (`North Central`, `south-west`, etc.). Returns `[]` for an unknown zone.
-
-#### `getState(identifier)`
-
-Resolves a single state.
+#### `getState(identifier)` / `resolveState(identifier)`
 
 ```js
 getState('lagos');   // by slug
 getState('Lagos');   // by name (case-insensitive)
 getState('NG-LA');   // by ISO code
-getState('unknown'); // null
+getState('nope');    // null
 ```
 
-**Parameters**
-- `identifier: string` — slug, name, or ISO 3166-2:NG code.
-
-**Returns:** `State | null`
-
-#### `resolveState(identifier)`
-
-Alias of `getState(identifier)`.
-
----
-
-### LGAs
+### Nigerian LGAs
 
 #### `getLgas(options?)`
 
-Returns LGAs, optionally filtered by state.
-
 ```js
-getLgas();                      // all 764 LGAs
-getLgas({ state: 'Lagos' });    // LGAs in Lagos
-getLgas({ state: 'lagos' });    // same
-getLgas({ state: 'NG-LA' });    // same
-getLgas({ state: 'Nope' });     // [] (unknown state)
+getLgas();                    // all 764
+getLgas({ state: 'Lagos' });  // filter by state slug/name/ISO
+getLgas({ state: 'Nope' });   // []
 ```
-
-**Options**
-- `state?: string` — state slug, name, or ISO code.
-
-**Returns:** `Lga[]`
 
 #### `getLgasByState(stateIdentifier)`
 
 ```js
 getLgasByState('rivers'); // Lga[]
-getLgasByState('bad');    // null (state not found)
+getLgasByState('bad');    // null
 ```
-
-**Returns:** `Lga[] | null` (`null` means the state identifier did not resolve; an empty array would mean a valid state with no LGAs — not expected in this dataset).
 
 #### `getLga(identifier, stateIdentifier?)`
 
-Resolves an LGA by slug/name.
-
 ```js
-getLga('ikeja');                 // LGA object (if unique)
-getLga('ikeja', 'lagos');        // scoped to a state (recommended when ambiguous)
-getLga('non-existent');          // null
+getLga('ikeja');                // Lga | Lga[] | null
+getLga('ikeja', 'lagos');       // Lga | null (recommended)
 ```
 
-**Parameters**
-- `identifier: string` — LGA slug or name (case-insensitive).
-- `stateIdentifier?: string` — optional state slug/name/ISO code to disambiguate.
-
-**Returns:** `Lga | Lga[] | null`
-- `Lga` when exactly one match is found.
-- `Lga[]` when the name matches multiple LGAs across different states and no state filter was provided (so you can handle ambiguity explicitly).
-- `null` when no match is found (or the provided state doesn't resolve).
-
-> **Tip:** when accepting user input, prefer `getLga(name, state)` or `searchLgas(name, { state })` to avoid ambiguous matches.
+An array is returned when a name is ambiguous across states and no state filter is supplied.
 
 #### `searchLgas(query, options?)`
 
-Case-insensitive name search.
-
 ```js
-searchLgas('port');                    // matches "Port Harcourt", etc.
-searchLgas('aba', { state: 'abia' });  // scoped to Abia
-searchLgas('a');                       // [] (query must be at least 2 chars)
-searchLgas('ike', { limit: 5 });      // max 5 results
+searchLgas('port');
+searchLgas('aba', { state: 'abia' });
+searchLgas('ike', { limit: 5 });
+searchLgas('a'); // [] (min 2 chars)
 ```
-
-**Options**
-- `state?: string` — scope to a state.
-- `limit?: number` — max results (default `50`).
-
-**Returns:** `Lga[]`
-
----
 
 ### Geopolitical zones
 
-#### `getGeoZones()`
-
-Returns all 6 zones with their states.
-
 ```js
-const zones = getGeoZones();
-// [
-//   { zone: 'NC', zone_full: 'North Central', state_count: 7, states: [...] },
-//   ...
-// ]
+getGeoZones();                    // 6 zones with states
+getStatesByZone('SW');            // State[]
+getStatesByZone('south-west');    // State[]
+getStatesByZone('XX');            // null
+listZoneCodes();                  // { NC: 'North Central', ... }
 ```
 
-#### `getStatesByZone(zone)`
+### Global countries
+
+#### `getCountries(options?)`
 
 ```js
-getStatesByZone('SW');          // State[]
-getStatesByZone('South West');  // State[]
-getStatesByZone('south-west');  // State[]
-getStatesByZone('XX');          // null
+getCountries();                                // all 250
+getCountries({ region: 'Africa' });
+getCountries({ subregion: 'Western Africa' });
+getCountries({ q: 'Nig' });                    // name/ISO/capital/currency/phone
+getCountries({ limit: 10 });
 ```
 
-**Returns:** `State[] | null`
-
-#### `listZoneCodes()`
+#### `getCountry(identifier)` / `resolveCountry(identifier)`
 
 ```js
-listZoneCodes();
-// { NC: 'North Central', NE: 'North East', NW: 'North West', SE: 'South East', SS: 'South South', SW: 'South West' }
+getCountry('NG');       // ISO2
+getCountry('NGA');      // ISO3
+getCountry('566');      // numeric code
+getCountry('Nigeria');  // name
+getCountry(161);        // source id
+getCountry('XX');       // null
 ```
 
----
+#### `searchCountries(query, options?)`
+
+```js
+searchCountries('Nigeria');
+searchCountries('naira', { region: 'Africa' });
+```
+
+#### `getCountriesByRegion(region)` / `getCountriesByPhoneCode(phoneCode)`
+
+```js
+getCountriesByRegion('Africa');
+getCountriesByPhoneCode('+234'); // [{ name: 'Nigeria', iso2: 'NG', ... }]
+getCountriesByPhoneCode('234');  // same
+```
+
+### Global states/provinces
+
+> `getCountryStates()` uses the global dataset (with `state_code` and source IDs). `getStates()` uses the Nigeria-specific dataset (with LGAs and geopolitical zones).
+
+```js
+getCountryStates('NG');                       // 37
+getCountryStates('NGA');                      // same
+getCountryStates('Nigeria', { q: 'Lagos' });  // filter by name/code
+getCountryStates('US', { state_code: 'CA' }); // California
+getCountryStates('XX');                       // null
+
+getCountryState('NG', 'AB');      // by state_code
+getCountryState('NG', 'abia');    // by name
+getCountryState('NG', 303);       // by source id
+getCountryState('XX', 'AB');      // null
+```
 
 ### Postal codes
 
-#### `lookupPostalCode(code)`
-
-Resolves a postal code using local data.
-
 ```js
 lookupPostalCode('100281');
-// {
-//   postal_code: '100281',
-//   match: 'lga',          // exact LGA postal-code match
-//   lga: { ... },
-//   state: { ... }
-// }
+// { postal_code, match: 'lga', lga, state }
 
 lookupPostalCode('100999');
-// may fall back to state prefix match when no exact LGA code matches:
-// { postal_code: '100999', match: 'state_prefix', lga: null, state: { ... } }
+// { postal_code, match: 'state_prefix', lga: null, state }
 
-lookupPostalCode('000000');
-// null (no match)
+lookupPostalCode('000000'); // null
 ```
-
-**Behavior**
-1. Tries exact LGA `postal_code` match.
-2. Falls back to state `postal_prefix` match (first 3 digits).
-3. Returns `null` when nothing matches.
-
-**Returns:** `PostalLookupResult | null`
-
-```ts
-interface PostalLookupResult {
-  postal_code: string;
-  match: 'lga' | 'state_prefix';
-  lga: Lga | null;
-  state: State | null;
-}
-```
-
----
 
 ### Geo utilities
 
-These utilities use the bundled coordinates and the Haversine formula. They do not call any external service.
-
-#### `nearby(options)`
-
-Finds states or LGAs near a coordinate.
-
 ```js
 nearby({ lat: 6.45, lng: 3.39, radiusKm: 30, limit: 5 });
-// => [{ name: 'Lagos Island', state: 'Lagos', distance_km: 1.84, ... }, ...]
-
-nearby({ lat: 9.07, lng: 7.39, radiusKm: 200, type: 'state', limit: 3 });
-// => nearby states
-```
-
-**Options**
-- `lat: number` (required)
-- `lng: number` (required)
-- `radiusKm?: number` — radius in km (default `100`)
-- `radius?: number` — alias for `radiusKm`
-- `limit?: number` — max results (default `10`)
-- `type?: 'lga' | 'state'` — search target (default `'lga'`)
-
-**Returns:** `Array<(Lga | State) & { distance_km: number }>` sorted by ascending distance.
-
-**Throws:** `TypeError` if `lat`/`lng` are not valid numbers.
-
-#### `nearbyLgas(identifier, options?)`
-
-Finds LGAs near a known LGA.
-
-```js
+nearby({ lat: 9.07, lng: 7.39, type: 'state', radiusKm: 200 });
 nearbyLgas('ikeja', { radiusKm: 30, limit: 5 });
-nearbyLgas('ikeja', { state: 'lagos', radiusKm: 30 }); // disambiguate source LGA
-```
 
-**Options**
-- `state?: string` — disambiguate source LGA.
-- `radiusKm?: number` (default `50`)
-- `radius?: number` — alias for `radiusKm`
-- `limit?: number` (default `10`)
-
-**Returns:** `NearbyResult<Lga>[] | null` (`null` when source LGA cannot be resolved).
-
-#### `distanceBetween(from, to)`
-
-Straight-line (Haversine) distance between two points.
-
-```js
 distanceBetween({ lat: 6.45, lng: 3.39 }, { lat: 9.07, lng: 7.39 });
-// {
-//   distance_km: 535.21,
-//   duration_minutes: 803,
-//   duration_text: '13 hr 23 mins',
-//   from: { lat: 6.45, lng: 3.39, ... },
-//   to: { lat: 9.07, lng: 7.39, ... },
-//   source: 'haversine'
-// }
+distanceBetween('ikeja', 'lekki');
 
-// You can also pass a state/LGA slug or name:
-distanceBetween('ikeja', 'wuse'); // resolves names/slugs to coordinates
+isWithinNigeria(6.45, 3.39);       // true
+validateCoordinates(6.45, 3.39);   // { lat, lng, valid, in_nigeria, nearest_lga }
+haversineKm(6.5244, 3.3792, 9.0765, 7.3986);
+slugify('Akwa Ibom');              // 'akwa-ibom'
 ```
 
-**Point input**
-- `{ lat: number, lng: number, name?: string }`, or
-- a state/LGA slug or name string (state is tried first, then LGA).
-
-**Notes**
-- This is straight-line distance, not road distance. For road routing/polyline/steps, use the hosted API `/route`.
-- `duration_*` is a rough estimate based on `40 km/h` average speed (same assumption as the API's Haversine fallback).
-
-#### `isWithinNigeria(lat, lng)`
-
-```js
-isWithinNigeria(6.45, 3.39);  // true
-isWithinNigeria(51.5, -0.1);  // false
-```
-
-Bounding-box check (Nigeria approx: lat `4.27..13.89`, lng `2.67..14.68`).
-
-#### `validateCoordinates(lat, lng)`
-
-```js
-validateCoordinates(6.45, 3.39);
-// {
-//   lat: 6.45,
-//   lng: 3.39,
-//   valid: true,
-//   in_nigeria: true,
-//   nearest_lga: { name: 'Ikeja', state: 'Lagos', slug: 'ikeja', distance_km: 2.3 }
-// }
-```
-
-**Returns**
-
-```ts
-interface CoordinateValidation {
-  lat: number;
-  lng: number;
-  valid: boolean;       // lat/lng are numeric and within global bounds
-  in_nigeria: boolean;  // inside Nigeria bounding box
-  nearest_lga: { name: string; state: string; slug: string; distance_km: number } | null;
-}
-```
-
-`nearest_lga` is populated only when `in_nigeria` is `true`.
-
-#### `haversineKm(lat1, lng1, lat2, lng2)`
-
-Low-level distance helper.
-
-```js
-haversineKm(6.5244, 3.3792, 9.0765, 7.3986); // ~534 km
-```
-
-#### `slugify(str)`
-
-Normalizes a string to the same slug style used by the dataset.
-
-```js
-slugify('Akwa Ibom'); // 'akwa-ibom'
-```
-
----
+`distanceBetween()` accepts `{lat, lng}`, Nigerian state/LGA slugs/names, or a global country-state name fallback. It is straight-line Haversine distance; use the hosted API `/route` for road routing.
 
 ### Raw data exports
 
 ```js
-import { states, lgas, geoZones, all } from '@uselodger/nigeria-locations';
+import {
+  states, lgas, countries, countryStates, geoZones, all,
+} from '@uselodger/nigeria-locations';
 
-states;   // State[] (37)
-lgas;     // Lga[] (764)
-geoZones; // { NC: 'North Central', ... }
-all();    // { states, lgas, geoZones }
+all();
+// { states, lgas, countries, countryStates, geoZones }
 ```
 
-You can use the raw arrays for custom indexing/filtering. Treat them as read-only.
+Treat raw arrays as read-only.
 
----
+## Recipes
 
-## Common recipes
-
-### Populate dependent State → LGA dropdowns
+### Country → state dropdown
 
 ```js
-import { getStates, getLgas } from '@uselodger/nigeria-locations';
+import { getCountries, getCountryStates } from '@uselodger/nigeria-locations';
 
-const states = getStates().map((s) => ({ value: s.slug, label: s.name }));
-
-function lgaOptionsForState(stateSlug) {
-  return getLgas({ state: stateSlug }).map((l) => ({
-    value: l.slug,
-    label: l.name,
-    postalCode: l.postal_code,
-  }));
-}
+const countries = getCountries().map((c) => ({ value: c.iso2, label: c.name }));
+const statesFor = (iso2) => (getCountryStates(iso2) ?? []).map((s) => ({
+  value: s.state_code,
+  label: s.name,
+}));
 ```
 
-### Validate a user's selected LGA belongs to a state
+### Validate a Nigerian state/LGA selection
 
 ```js
-import { getLga, getState } from '@uselodger/nigeria-locations';
+import { getState, getLga } from '@uselodger/nigeria-locations';
 
 function isValidSelection(stateInput, lgaInput) {
   const state = getState(stateInput);
@@ -526,57 +359,34 @@ function isValidSelection(stateInput, lgaInput) {
 }
 ```
 
-### Resolve a postal code during checkout/KYC
+### Prefix with phone codes and flag
 
 ```js
-import { lookupPostalCode } from '@uselodger/nigeria-locations';
+import { getCountriesByPhoneCode } from '@uselodger/nigeria-locations';
 
-const result = lookupPostalCode(userInput);
-if (result?.match === 'lga') {
-  // exact LGA match
-} else if (result?.match === 'state_prefix') {
-  // state-level fallback only
-}
+const ng = getCountriesByPhoneCode('234')[0];
+// ng.emoji === '🇳🇬', ng.currency === 'NGN', ng.timezones[0].zoneName === 'Africa/Lagos'
 ```
-
-### Find nearest delivery hub/location
-
-```js
-import { nearby } from '@uselodger/nigeria-locations';
-
-const nearest = nearby({ lat: 6.45, lng: 3.39, radiusKm: 50, limit: 3, type: 'lga' });
-```
-
----
 
 ## Relationship to the hosted API
 
-This monorepo contains both:
-
-- **Laravel API** (root app) — hosted HTTP API with geocoding, routing, bounds, distance matrix, etc.
-- **NPM package** (`packages/nigeria-locations`) — local/offline JS dataset + utilities.
-
 | Need | Use |
 |---|---|
-| States/LGAs/zones/postal/coordinates in JS app | NPM package |
-| Nearby/distance (Haversine) in JS app | NPM package |
-| Reverse/forward geocoding (Nominatim) | Hosted API |
-| Road routing / polyline / turn-by-turn (OSRM) | Hosted API |
-| Non-JS clients or central HTTP service | Hosted API |
-| Bulk server-side coordinate validation with no external deps | Either (API `/geocode/validate` or package `validateCoordinates`) |
+| Local/offline Nigeria or global data in JS/TS | This package |
+| Nearby/distance/coordinate validation in JS/TS | This package |
+| Reverse/forward geocoding | Hosted API `/geocode/*` |
+| Road routing, polyline, steps | Hosted API `/route` |
+| Non-JS clients / central HTTP service | Hosted API |
 
-Hosted API base URL: `https://nigeria.jamiuadewaleyusuf.com/api/v1`
-
----
+API docs: <https://jdd-webmaster.github.io/geo-location/api/>
+Base URL: `https://nigeria.jamiuadewaleyusuf.com/api/v1`
 
 ## Data updates / regeneration
 
-The dataset is generated from the Laravel seeders in this repository:
+The package data is generated from this monorepo:
 
-- `database/seeders/StateSeeder.php`
-- `database/seeders/LgaSeeder.php`
-
-To regenerate the package data after seeder changes:
+- Nigeria: `database/seeders/StateSeeder.php`, `database/seeders/LgaSeeder.php`
+- Global: `database/data/countries.json`, `database/data/country-states.json`
 
 ```bash
 # from the repo root
@@ -585,13 +395,10 @@ node packages/nigeria-locations/scripts/build-data.mjs
 # or from the package directory
 cd packages/nigeria-locations
 npm run build:data
+node --test
 ```
 
-This rewrites:
-- `packages/nigeria-locations/src/data/states.json`
-- `packages/nigeria-locations/src/data/lgas.json`
-
----
+The API seeders read the same sources, so API and npm stay in sync.
 
 ## Development (monorepo)
 
@@ -599,33 +406,12 @@ This rewrites:
 git clone https://github.com/JDD-Webmaster/geo-location.git
 cd geo-location/packages/nigeria-locations
 
-node --test            # run tests
-npm run build:data     # rebuild data from Laravel seeders
+node --test
+npm run build:data
+npm pack --dry-run
 ```
 
-Package layout:
-
-```text
-packages/nigeria-locations/
-  src/
-    data/
-      states.json
-      lgas.json
-    index.js        # ESM entry
-    index.cjs       # CommonJS entry
-    index.d.ts      # TypeScript declarations
-  scripts/
-    build-data.mjs  # regenerate data from seeders
-  test/
-    index.test.js
-  README.md
-  package.json
-  LICENSE
-```
-
----
-
-## Publishing notes
+## Publishing
 
 The package is scoped to the `uselodger` npm organization and configured for public access:
 
@@ -636,15 +422,29 @@ The package is scoped to the `uselodger` npm organization and configured for pub
 }
 ```
 
-Publish from the package directory (after version bump):
+Local publish:
 
 ```bash
 cd packages/nigeria-locations
+npm version patch
 npm publish --access public
 ```
 
----
+Automated publish: push a `v*` tag (for example `v0.2.0`). The workflow `.github/workflows/publish-npm.yml` runs tests, rebuilds data, and publishes with provenance when npm trusted publishing is configured.
+
+Full instructions: <https://jdd-webmaster.github.io/geo-location/deployment/>.
+
+## Data attribution
+
+Nigeria dataset sources are documented in the project README. Global country/state data is from [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database), ODbL v1.0, with attribution required.
+
+Full notices ship with the package:
+
+- `THIRD_PARTY_NOTICES.md`
+- `data-attribution/ODbL-1.0.txt`
+- `data-attribution/SOURCES.txt`
+- `data-attribution/Unicode-3.0.txt`
 
 ## License
 
-MIT © Jamiu Adewale Yusuf
+Code: MIT. Data: ODbL v1.0 and the source notices above. See `THIRD_PARTY_NOTICES.md`.

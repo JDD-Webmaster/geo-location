@@ -1,12 +1,19 @@
 <?php
 
+use App\Http\Controllers\CountryController;
 use App\Http\Controllers\GeoController;
 use App\Http\Controllers\RegionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
 
-    // States
+    // Global countries and their states/provinces
+    Route::get('/countries', [CountryController::class, 'countries']);
+    Route::get('/countries/{code}/states/{state}', [CountryController::class, 'state']);
+    Route::get('/countries/{code}/states', [CountryController::class, 'states']);
+    Route::get('/countries/{code}', [CountryController::class, 'country']);
+
+    // Nigeria states (with LGAs, bounds, geo zones)
     Route::get('/states', [RegionController::class, 'states']);
     Route::get('/states/{slug}/lgas', [RegionController::class, 'lgasByState']);
     Route::get('/states/{slug}', [RegionController::class, 'stateDetail']);

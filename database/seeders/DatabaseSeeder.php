@@ -11,6 +11,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             StateSeeder::class,
             LgaSeeder::class,
+            CountrySeeder::class,
+            CountryStateSeeder::class,
         ]);
     }
 }

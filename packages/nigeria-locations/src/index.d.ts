@@ -27,6 +27,52 @@ export interface Lga {
   country_code: 'NG';
 }
 
+export interface CountryTimezone {
+  zoneName: string;
+  gmtOffset: number;
+  gmtOffsetName: string;
+  abbreviation: string;
+  tzName: string;
+}
+
+export interface Country {
+  id: number;
+  name: string;
+  iso2: string;
+  iso3: string;
+  numeric_code: string;
+  phone_code: string;
+  capital: string;
+  currency: string;
+  currency_name: string;
+  currency_symbol: string;
+  tld: string;
+  native: string;
+  region: string;
+  region_id: string;
+  subregion: string;
+  subregion_id: string;
+  nationality: string;
+  timezones: CountryTimezone[];
+  translations: Record<string, string>;
+  latitude: number;
+  longitude: number;
+  emoji: string;
+  emojiU: string;
+}
+
+export interface CountryState {
+  id: number;
+  name: string;
+  country_id: number;
+  country_code: string;
+  country_name: string;
+  state_code: string;
+  type: string | null;
+  latitude: number;
+  longitude: number;
+}
+
 export interface GeoZone {
   zone: State['geo_zone'];
   zone_full: string;
@@ -74,9 +120,17 @@ export type Point = { lat: number; lng: number; name?: string | null } | string;
 
 export declare const states: State[];
 export declare const lgas: Lga[];
+export declare const countries: Country[];
+export declare const countryStates: CountryState[];
 export declare const geoZones: Record<State['geo_zone'], string>;
 
-export declare function all(): { states: State[]; lgas: Lga[]; geoZones: typeof geoZones };
+export declare function all(): {
+  states: State[];
+  lgas: Lga[];
+  countries: Country[];
+  countryStates: CountryState[];
+  geoZones: typeof geoZones;
+};
 
 export declare function getStates(options?: { geo_zone?: string }): State[];
 export declare function getState(identifier: string): State | null;
@@ -90,6 +144,28 @@ export declare function searchLgas(query: string, options?: { state?: string; li
 export declare function getGeoZones(): GeoZone[];
 export declare function getStatesByZone(zone: string): State[] | null;
 export declare function listZoneCodes(): Record<string, string>;
+
+export interface CountryQuery {
+  region?: string;
+  subregion?: string;
+  q?: string;
+  limit?: number;
+}
+
+export interface CountryStateQuery {
+  state_code?: string;
+  q?: string;
+  limit?: number;
+}
+
+export declare function getCountries(options?: CountryQuery): Country[];
+export declare function getCountry(identifier: string | number): Country | null;
+export declare function resolveCountry(identifier: string | number): Country | null;
+export declare function searchCountries(query: string, options?: Omit<CountryQuery, 'q'>): Country[];
+export declare function getCountriesByRegion(region: string): Country[];
+export declare function getCountriesByPhoneCode(phoneCode: string | number): Country[];
+export declare function getCountryStates(countryIdentifier: string | number, options?: CountryStateQuery): CountryState[] | null;
+export declare function getCountryState(countryIdentifier: string | number, stateIdentifier: string | number): CountryState | null;
 
 export declare function lookupPostalCode(code: string | number): PostalLookupResult | null;
 
@@ -106,6 +182,8 @@ export declare function slugify(str: string): string;
 declare const _default: {
   states: State[];
   lgas: Lga[];
+  countries: Country[];
+  countryStates: CountryState[];
   geoZones: typeof geoZones;
   all: typeof all;
   getStates: typeof getStates;
@@ -118,6 +196,14 @@ declare const _default: {
   getGeoZones: typeof getGeoZones;
   getStatesByZone: typeof getStatesByZone;
   listZoneCodes: typeof listZoneCodes;
+  getCountries: typeof getCountries;
+  getCountry: typeof getCountry;
+  resolveCountry: typeof resolveCountry;
+  searchCountries: typeof searchCountries;
+  getCountriesByRegion: typeof getCountriesByRegion;
+  getCountriesByPhoneCode: typeof getCountriesByPhoneCode;
+  getCountryStates: typeof getCountryStates;
+  getCountryState: typeof getCountryState;
   lookupPostalCode: typeof lookupPostalCode;
   nearby: typeof nearby;
   nearbyLgas: typeof nearbyLgas;

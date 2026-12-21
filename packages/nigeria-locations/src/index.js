@@ -3,6 +3,8 @@ import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const statesData = require('./data/states.json');
 const lgasData = require('./data/lgas.json');
+const countriesData = require('./data/countries.json');
+const countryStatesData = require('./data/country-states.json');
 
 const GEO_ZONES = {
   NC: 'North Central',
@@ -165,6 +167,101 @@ export function listZoneCodes() {
   return { ...GEO_ZONES };
 }
 
+// ---- Global countries and their states/provinces ----
+
+export function getCountries(options = {}) {
+  let out = countriesData.slice();
+
+  if (options.region) {
+    const region = normalize(options.region);
+    out = out.filter((c) => normalize(c.region) === region);
+  }
+
+  if (options.subregion) {
+    const subregion = normalize(options.subregion);
+    out = out.filter((c) => normalize(c.subregion) === subregion);
+  }
+
+  if (options.q) {
+    const q = normalize(options.q);
+    out = out.filter((c) =>
+      [c.name, c.iso2, c.iso3, c.numeric_code, c.capital, c.currency, c.phone_code]
+        .some((value) => normalize(value).includes(q))
+    );
+  }
+
+  return out.slice(0, options.limit ?? 250);
+}
+
+export function getCountry(identifier) {
+  if (identifier == null) return null;
+  const key = normalize(identifier);
+  const keyUpper = String(identifier).trim().toUpperCase();
+
+  return (
+    countriesData.find(
+      (c) =>
+        c.iso2 === keyUpper ||
+        c.iso3 === keyUpper ||
+        c.numeric_code === String(identifier).trim() ||
+        normalize(c.name) === key ||
+        String(c.id) === String(identifier).trim()
+    ) || null
+  );
+}
+
+export function resolveCountry(identifier) {
+  return getCountry(identifier);
+}
+
+export function searchCountries(query, options = {}) {
+  return getCountries({ ...options, q: query });
+}
+
+export function getCountriesByRegion(region) {
+  return getCountries({ region, limit: 250 });
+}
+
+export function getCountriesByPhoneCode(phoneCode) {
+  if (phoneCode == null) return [];
+  const code = String(phoneCode).replace(/^\+/, '').trim();
+  return countriesData.filter((c) => c.phone_code === code);
+}
+
+export function getCountryStates(countryIdentifier, options = {}) {
+  const country = getCountry(countryIdentifier);
+  if (!country) return null;
+
+  let out = countryStatesData.filter((s) => s.country_code === country.iso2);
+
+  if (options.state_code) {
+    const code = String(options.state_code).trim().toUpperCase();
+    out = out.filter((s) => s.state_code === code);
+  }
+
+  if (options.q) {
+    const q = normalize(options.q);
+    out = out.filter((s) => normalize(s.name).includes(q) || normalize(s.state_code).includes(q));
+  }
+
+  return out.slice(0, options.limit ?? 5000);
+}
+
+export function getCountryState(countryIdentifier, stateIdentifier) {
+  if (stateIdentifier == null) return null;
+  const key = normalize(stateIdentifier);
+  const keyUpper = String(stateIdentifier).trim().toUpperCase();
+
+  const states = getCountryStates(countryIdentifier);
+  if (!states) return null;
+
+  return (
+    states.find(
+      (s) => s.state_code === keyUpper || normalize(s.name) === key || String(s.id) === String(stateIdentifier).trim()
+    ) || null
+  );
+}
+
 // ---- Postal codes ----
 
 export function lookupPostalCode(code) {
@@ -248,11 +345,23 @@ function normalizePoint(point) {
   }
   if (typeof point === 'string') {
     const asState = getState(point);
-    if (asState && asState.lat != null) return { lat: asState.lat, lng: asState.lng, name: asState.name, type: 'state' };
+    if (asState && asState.lat != null) return { lat: asState.lat, lng: asState.lng, name: asState.name, type: 'nigeria-state' };
     const asLga = getLga(point);
-    if (asLga && !Array.isArray(asLga) && asLga.lat != null) return { lat: asLga.lat, lng: asLga.lng, name: asLga.name, state: asLga.state, type: 'lga' };
+    if (asLga && !Array.isArray(asLga) && asLga.lat != null) return { lat: asLga.lat, lng: asLga.lng, name: asLga.name, state: asLga.state, type: 'nigeria-lga' };
+
+    // Fall back to the global country-states dataset by name.
+    const globalMatch = countryStatesData.find((s) => normalize(s.name) === normalize(point));
+    if (globalMatch && globalMatch.lat != null && globalMatch.lng != null) {
+      return {
+        lat: Number(globalMatch.lat),
+        lng: Number(globalMatch.lng),
+        name: globalMatch.name,
+        country_code: globalMatch.country_code,
+        type: 'country-state',
+      };
+    }
   }
-  throw new TypeError('point must be {lat,lng} or a known state/LGA slug or name');
+  throw new TypeError('point must be {lat,lng} or a known state/LGA/country-state name');
 }
 
 function formatDuration(minutes) {
@@ -293,16 +402,26 @@ export function validateCoordinates(lat, lng) {
 
 export const states = statesData;
 export const lgas = lgasData;
+export const countries = countriesData;
+export const countryStates = countryStatesData;
 export const geoZones = GEO_ZONES;
 
 export function all() {
-  return { states: statesData, lgas: lgasData, geoZones: GEO_ZONES };
+  return {
+    states: statesData,
+    lgas: lgasData,
+    countries: countriesData,
+    countryStates: countryStatesData,
+    geoZones: GEO_ZONES,
+  };
 }
 
 export default {
   // data
   states: statesData,
   lgas: lgasData,
+  countries: countriesData,
+  countryStates: countryStatesData,
   geoZones: GEO_ZONES,
   all,
   // states
@@ -318,6 +437,15 @@ export default {
   getGeoZones,
   getStatesByZone,
   listZoneCodes,
+  // countries
+  getCountries,
+  getCountry,
+  resolveCountry,
+  searchCountries,
+  getCountriesByRegion,
+  getCountriesByPhoneCode,
+  getCountryStates,
+  getCountryState,
   // postal
   lookupPostalCode,
   // geo

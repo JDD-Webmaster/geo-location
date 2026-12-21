@@ -1,8 +1,11 @@
 /**
- * Rebuilds src/data/states.json and src/data/lgas.json from the Laravel seeders.
+ * Rebuilds package data from this repository's canonical sources:
+ *   - Nigeria states/LGAs: Laravel seeders
+ *   - Global countries/states: database/data/*.json
+ *
  * Run from the package dir: node scripts/build-data.mjs
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -78,4 +81,11 @@ const lgas = extractLgas(lgaPhp, states);
 writeFileSync(resolve(__dirname, '../src/data/states.json'), JSON.stringify(states, null, 2) + '\n');
 writeFileSync(resolve(__dirname, '../src/data/lgas.json'), JSON.stringify(lgas) + '\n');
 
-console.log(`Wrote ${states.length} states and ${lgas.length} LGAs.`);
+for (const file of ['countries.json', 'country-states.json']) {
+  copyFileSync(
+    resolve(repoRoot, 'database/data', file),
+    resolve(__dirname, '../src/data', file)
+  );
+}
+
+console.log(`Wrote ${states.length} Nigeria states, ${lgas.length} LGAs, and copied global country datasets.`);

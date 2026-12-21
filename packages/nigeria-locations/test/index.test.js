@@ -7,7 +7,12 @@ import pkg, {
   getGeoZones, getStatesByZone,
   lookupPostalCode,
   nearby, nearbyLgas, distanceBetween, isWithinNigeria, validateCoordinates,
+  countries, countryStates,
+  getCountries, getCountry, searchCountries,
+  getCountriesByPhoneCode, getCountryStates, getCountryState,
 } from '../src/index.js';
+import { countries as countriesEntry } from '../src/countries.js';
+import { countryStates as countryStatesEntry } from '../src/country-states.js';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
@@ -95,10 +100,41 @@ test('coordinate validation', () => {
   assert.ok(v.nearest_lga);
 });
 
+test('global countries data', () => {
+  assert.equal(countries.length, 250);
+  assert.equal(countryStates.length > 5000, true);
+  assert.equal(getCountry('NG').iso3, 'NGA');
+  assert.equal(getCountry('NGA').iso2, 'NG');
+  assert.equal(getCountry('Nigeria').phone_code, '234');
+  assert.equal(getCountry('566').iso2, 'NG');
+  assert.equal(getCountry('XX'), null);
+
+  assert.equal(searchCountries('Nigeria')[0].iso2, 'NG');
+  assert.ok(getCountries({ region: 'Africa' }).length > 40);
+  assert.deepEqual(getCountriesByPhoneCode('+234').map((c) => c.iso2), ['NG']);
+});
+
+test('country states data', () => {
+  const ngStates = getCountryStates('NG');
+  assert.equal(ngStates.length, 37);
+  assert.equal(ngStates[0].country_code, 'NG');
+  assert.equal(getCountryStates('NG', { state_code: 'AB' })[0].name, 'Abia');
+  assert.equal(getCountryState('NG', 'abia').state_code, 'AB');
+  assert.equal(getCountryState('NG', 'not-real'), null);
+  assert.equal(getCountryStates('XX'), null);
+});
+
+test('subpath entries', () => {
+  assert.equal(countriesEntry.length, 250);
+  assert.ok(countryStatesEntry.length > 5000);
+});
+
 test('cjs require works', () => {
   const cjs = require('../src/index.cjs');
   assert.equal(cjs.getState('lagos').slug, 'lagos');
   assert.equal(cjs.states.length, 37);
+  assert.equal(cjs.getCountry('NG').iso3, 'NGA');
+  assert.equal(cjs.getCountryState('NG', 'abia').state_code, 'AB');
 });
 
 test('default export', () => {

@@ -1,5 +1,7 @@
 const statesData = require('./data/states.json');
 const lgasData = require('./data/lgas.json');
+const countriesData = require('./data/countries.json');
+const countryStatesData = require('./data/country-states.json');
 
 const GEO_ZONES = {
   NC: 'North Central',
@@ -119,6 +121,72 @@ function getStatesByZone(zone) {
 }
 function listZoneCodes() { return { ...GEO_ZONES }; }
 
+function getCountries(options = {}) {
+  let out = countriesData.slice();
+  if (options.region) {
+    const region = normalize(options.region);
+    out = out.filter((c) => normalize(c.region) === region);
+  }
+  if (options.subregion) {
+    const subregion = normalize(options.subregion);
+    out = out.filter((c) => normalize(c.subregion) === subregion);
+  }
+  if (options.q) {
+    const q = normalize(options.q);
+    out = out.filter((c) =>
+      [c.name, c.iso2, c.iso3, c.numeric_code, c.capital, c.currency, c.phone_code]
+        .some((value) => normalize(value).includes(q))
+    );
+  }
+  return out.slice(0, options.limit ?? 250);
+}
+function getCountry(identifier) {
+  if (identifier == null) return null;
+  const key = normalize(identifier);
+  const keyUpper = String(identifier).trim().toUpperCase();
+  return countriesData.find((c) =>
+    c.iso2 === keyUpper ||
+    c.iso3 === keyUpper ||
+    c.numeric_code === String(identifier).trim() ||
+    normalize(c.name) === key ||
+    String(c.id) === String(identifier).trim()
+  ) || null;
+}
+function resolveCountry(identifier) { return getCountry(identifier); }
+function searchCountries(query, options = {}) { return getCountries({ ...options, q: query }); }
+function getCountriesByRegion(region) { return getCountries({ region, limit: 250 }); }
+function getCountriesByPhoneCode(phoneCode) {
+  if (phoneCode == null) return [];
+  const code = String(phoneCode).replace(/^\+/, '').trim();
+  return countriesData.filter((c) => c.phone_code === code);
+}
+function getCountryStates(countryIdentifier, options = {}) {
+  const country = getCountry(countryIdentifier);
+  if (!country) return null;
+  let out = countryStatesData.filter((s) => s.country_code === country.iso2);
+  if (options.state_code) {
+    const code = String(options.state_code).trim().toUpperCase();
+    out = out.filter((s) => s.state_code === code);
+  }
+  if (options.q) {
+    const q = normalize(options.q);
+    out = out.filter((s) => normalize(s.name).includes(q) || normalize(s.state_code).includes(q));
+  }
+  return out.slice(0, options.limit ?? 5000);
+}
+function getCountryState(countryIdentifier, stateIdentifier) {
+  if (stateIdentifier == null) return null;
+  const key = normalize(stateIdentifier);
+  const keyUpper = String(stateIdentifier).trim().toUpperCase();
+  const states = getCountryStates(countryIdentifier);
+  if (!states) return null;
+  return states.find((s) =>
+    s.state_code === keyUpper ||
+    normalize(s.name) === key ||
+    String(s.id) === String(stateIdentifier).trim()
+  ) || null;
+}
+
 function lookupPostalCode(code) {
   if (code == null) return null;
   const raw = String(code).trim();
@@ -168,11 +236,22 @@ function normalizePoint(point) {
   }
   if (typeof point === 'string') {
     const asState = getState(point);
-    if (asState && asState.lat != null) return { lat: asState.lat, lng: asState.lng, name: asState.name, type: 'state' };
+    if (asState && asState.lat != null) return { lat: asState.lat, lng: asState.lng, name: asState.name, type: 'nigeria-state' };
     const asLga = getLga(point);
-    if (asLga && !Array.isArray(asLga) && asLga.lat != null) return { lat: asLga.lat, lng: asLga.lng, name: asLga.name, state: asLga.state, type: 'lga' };
+    if (asLga && !Array.isArray(asLga) && asLga.lat != null) return { lat: asLga.lat, lng: asLga.lng, name: asLga.name, state: asLga.state, type: 'nigeria-lga' };
+
+    const globalMatch = countryStatesData.find((s) => normalize(s.name) === normalize(point));
+    if (globalMatch && globalMatch.lat != null && globalMatch.lng != null) {
+      return {
+        lat: Number(globalMatch.lat),
+        lng: Number(globalMatch.lng),
+        name: globalMatch.name,
+        country_code: globalMatch.country_code,
+        type: 'country-state',
+      };
+    }
   }
-  throw new TypeError('point must be {lat,lng} or a known state/LGA slug or name');
+  throw new TypeError('point must be {lat,lng} or a known state/LGA/country-state name');
 }
 function distanceBetween(from, to) {
   const a = normalizePoint(from);
@@ -197,16 +276,29 @@ function validateCoordinates(lat, lng) {
   }
   return { lat: la, lng: ln, valid, in_nigeria: inNigeria, nearest_lga };
 }
-function all() { return { states: statesData, lgas: lgasData, geoZones: GEO_ZONES }; }
+function all() {
+  return {
+    states: statesData,
+    lgas: lgasData,
+    countries: countriesData,
+    countryStates: countryStatesData,
+    geoZones: GEO_ZONES,
+  };
+}
 
 module.exports = {
   states: statesData,
   lgas: lgasData,
+  countries: countriesData,
+  countryStates: countryStatesData,
   geoZones: GEO_ZONES,
   all,
   getStates, getState, resolveState,
   getLgas, getLgasByState, getLga, searchLgas,
   getGeoZones, getStatesByZone, listZoneCodes,
+  getCountries, getCountry, resolveCountry, searchCountries,
+  getCountriesByRegion, getCountriesByPhoneCode,
+  getCountryStates, getCountryState,
   lookupPostalCode,
   nearby, nearbyLgas, distanceBetween, isWithinNigeria, validateCoordinates,
   haversineKm, slugify,

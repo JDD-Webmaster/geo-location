@@ -9,3 +9,7 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
+
+# Upstream license texts are copied verbatim and contain trailing spaces.
+docs/data-attribution/*.txt -whitespace
+packages/nigeria-locations/data-attribution/*.txt -whitespace
