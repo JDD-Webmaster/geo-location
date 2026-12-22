@@ -1,4 +1,4 @@
-name: Publish npm package
+name: Publish npm packages
 
 on:
   push:
@@ -12,14 +12,24 @@ permissions:
 
 jobs:
   publish:
-    name: Publish @uselodger/nigeria-locations
+    name: Publish ${{ matrix.package }}
     runs-on: ubuntu-latest
     environment: npm-publish
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: '@uselodger/nigeria-locations'
+            dir: packages/nigeria-locations
+            build_data: 'true'
+          - package: '@uselodger/nigeria-mcp'
+            dir: packages/nigeria-mcp
+            build_data: 'false'
     env:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     defaults:
       run:
-        working-directory: packages/nigeria-locations
+        working-directory: ${{ matrix.dir }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -33,49 +43,60 @@ jobs:
       - name: Use latest npm
         run: npm install -g npm@latest
 
-      - name: Verify tag matches package version
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Match tag to this package version
+        id: tag_check
         shell: bash
         run: |
           PKG_VERSION=$(node -p "require('./package.json').version")
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
-          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
-            echo "Tag version ($TAG_VERSION) does not match package.json version ($PKG_VERSION)."
-            exit 1
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG_VERSION="${GITHUB_REF_NAME#v}"
+            if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+              echo "Tag $TAG_VERSION does not match ${{ matrix.package }}@$PKG_VERSION; skipping this package."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "skip=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install (no dependencies expected)
+      - name: Install dependencies
+        if: steps.tag_check.outputs.skip != 'true'
         run: npm install --ignore-scripts --no-package-lock
 
       - name: Rebuild data from canonical sources
+        if: steps.tag_check.outputs.skip != 'true' && matrix.build_data == 'true'
         run: npm run build:data
 
       - name: Run tests
+        if: steps.tag_check.outputs.skip != 'true'
         run: npm test
 
       - name: Inspect package contents
+        if: steps.tag_check.outputs.skip != 'true'
         run: npm pack --dry-run
 
       - name: Skip if this version is already published
+        if: steps.tag_check.outputs.skip != 'true'
         id: version_check
         shell: bash
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          if npm view "@uselodger/nigeria-locations@$VERSION" version >/dev/null 2>&1; then
+          if npm view "${{ matrix.package }}@$VERSION" version >/dev/null 2>&1; then
             echo "already_published=true" >> "$GITHUB_OUTPUT"
-            echo "Version $VERSION is already on npm; skipping publish."
+            echo "Version $VERSION of ${{ matrix.package }} is already on npm; skipping publish."
           else
             echo "already_published=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Configure npm token fallback
-        if: steps.version_check.outputs.already_published == 'false' && env.NPM_TOKEN != ''
+        if: steps.tag_check.outputs.skip != 'true' && steps.version_check.outputs.already_published == 'false' && env.NPM_TOKEN != ''
         run: npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
 
       - name: Publish with npm provenance (OIDC)
-        if: steps.version_check.outputs.already_published == 'false' && env.NPM_TOKEN == ''
+        if: steps.tag_check.outputs.skip != 'true' && steps.version_check.outputs.already_published == 'false' && env.NPM_TOKEN == ''
         run: npm publish --access public --provenance
 
       - name: Publish with npm token
-        if: steps.version_check.outputs.already_published == 'false' && env.NPM_TOKEN != ''
+        if: steps.tag_check.outputs.skip != 'true' && steps.version_check.outputs.already_published == 'false' && env.NPM_TOKEN != ''
         run: npm publish --access public

@@ -17,10 +17,13 @@ Use it for fast in-process lookups — no HTTP request, no API key, no rate limi
 | Hosted API + project site | <https://nigeria.jamiuadewaleyusuf.com> |
 | API endpoint reference | <https://nigeria.jamiuadewaleyusuf.com/#endpoints> |
 | Extended docs | <https://jdd-webmaster.github.io/geo-location/> |
+| AI agents & LLM guide | <https://jdd-webmaster.github.io/geo-location/ai-agents/> |
+| MCP server for AI agents | [`@uselodger/nigeria-mcp`](https://www.npmjs.com/package/@uselodger/nigeria-mcp) — `npx -y @uselodger/nigeria-mcp` |
+| Machine-readable docs | [`/llms.txt`](https://nigeria.jamiuadewaleyusuf.com/llms.txt) · [`/openapi.json`](https://nigeria.jamiuadewaleyusuf.com/openapi.json) |
 | Source | <https://github.com/JDD-Webmaster/geo-location/tree/main/packages/nigeria-locations> |
 | Issues | <https://github.com/JDD-Webmaster/geo-location/issues> |
 
-> Use this package for local/offline data and Haversine geo helpers. Use the hosted API for geocoding (Nominatim), road routing (OSRM), or non-JS clients.
+> Use this package for local/offline data and Haversine geo helpers. Use [`@uselodger/nigeria-mcp`](https://www.npmjs.com/package/@uselodger/nigeria-mcp) to expose the same dataset as 13 offline MCP tools to Claude/Cursor/other AI agents. Use the hosted API for geocoding (Nominatim), road routing (OSRM), or non-JS clients.
 
 ---
 
