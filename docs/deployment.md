@@ -1,6 +1,6 @@
 ---
 title: Deployment & npm publishing
-description: How the Laravel API, public docs, and @uselodger/nigeria-locations npm package are each deployed from this monorepo.
+description: How the Laravel API, public docs, @uselodger/nigeria-locations, and @uselodger/nigeria-mcp npm packages are each deployed from this monorepo.
 nav_order: 4
 permalink: /deployment/
 ---
@@ -13,9 +13,14 @@ This monorepo has three deployable outputs:
 |---|---|---|
 | Laravel API | repo root | `.github/workflows/deploy.yml` on push to `main` |
 | Public docs | `docs/` | `.github/workflows/deploy-docs.yml` to GitHub Pages on push to `main` |
-| npm package | `packages/nigeria-locations/` | `.github/workflows/publish-npm.yml` on `v*` tag, or manually from your machine |
+| npm packages | `packages/nigeria-locations/`, `packages/nigeria-mcp/` | `.github/workflows/publish-npm.yml` on `v*` tags, or manually from your machine |
 
-This guide assumes the npm organization is **`uselodger`** and the package is **`@uselodger/nigeria-locations`**.
+This guide assumes the npm organization is **`uselodger`**, with two public packages:
+
+- `@uselodger/nigeria-locations` — offline data + geo utilities
+- `@uselodger/nigeria-mcp` — offline MCP stdio server with 13 tools for AI agents
+
+The workflow publishes whichever package's `package.json` version matches the pushed `v<version>` tag, so the two packages can be released independently. For example, `v0.1.2` publishes `@uselodger/nigeria-locations@0.1.2` and `v1.0.0` publishes `@uselodger/nigeria-mcp@1.0.0`.
 
 ## 1. API deployment (Laravel)
 
@@ -233,7 +238,25 @@ If trusted publishing is not configured:
 2. Add it as a GitHub secret named `NPM_TOKEN`.
 3. Run the same `v*` tag workflow. The workflow sets `NODE_AUTH_TOKEN` from the secret.
 
-> The workflow checks that the tag version matches `packages/nigeria-locations/package.json` before publishing, so `v0.2.0` must have `"version": "0.2.0"`.
+> The workflow checks that the tag version matches each package's `package.json` before publishing, so `v0.2.0` publishes only the package whose version is `0.2.0`.
+
+### Configure npm auth for CI (required)
+
+Publishing from GitHub Actions needs one of:
+
+- **Trusted publishing (OIDC, recommended):** on npmjs.com → package → **Settings → Trusted publishing**, add `JDD-Webmaster/geo-location`, workflow `publish-npm.yml`, environment `npm-publish`. Do this for **both** packages. No token needed.
+- **Token fallback:** add an npm automation token with publish access to `@uselodger` as a GitHub secret named `NPM_TOKEN`.
+
+Without one of these, CI fails with `ENEEDAUTH`. Alternatively, publish locally from a machine that is `npm login`'d (2FA OTP required):
+
+```bash
+cd packages/nigeria-locations && npm publish --access public
+cd ../nigeria-mcp && npm publish --access public
+```
+
+### Why `npx -y @uselodger/nigeria-mcp` says `sh: nigeria-mcp: command not found`
+
+If you run `npx` **inside** `packages/nigeria-mcp` before publishing, npm resolves the package name to your local directory and tries to execute its `bin` without installing it. Run `npx -y @uselodger/nigeria-mcp` from any other directory, or run the local server directly with `node packages/nigeria-mcp/src/cli.js`.
 
 ### Verify the published package
 
