@@ -1,0 +1,52 @@
+{
+  "name": "@uselodger/nigeria-mcp",
+  "version": "1.0.0",
+  "description": "Zero-dependency MCP (Model Context Protocol) stdio server for Nigerian states, LGAs, postal codes, coordinates, geopolitical zones, global countries/states, proximity, and distance. Offline.",
+  "license": "MIT AND ODbL-1.0",
+  "type": "module",
+  "main": "./src/server.js",
+  "bin": {
+    "nigeria-mcp": "./src/cli.js"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "llm",
+    "nigeria",
+    "nigeria-states",
+    "nigeria-lgas",
+    "postal-codes",
+    "geolocation",
+    "claude",
+    "cursor",
+    "nipost"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JDD-Webmaster/geo-location.git",
+    "directory": "packages/nigeria-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/JDD-Webmaster/geo-location/issues"
+  },
+  "homepage": "https://nigeria.jamiuadewaleyusuf.com/",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@uselodger/nigeria-locations": "^0.1.1"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test test/*.test.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

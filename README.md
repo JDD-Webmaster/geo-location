@@ -9,7 +9,32 @@ and proximity search. No API key. No cost. No nonsense.
 **Extended docs:** [https://jdd-webmaster.github.io/geo-location/](https://jdd-webmaster.github.io/geo-location/)
 **npm package:** [https://www.npmjs.com/package/@uselodger/nigeria-locations](https://www.npmjs.com/package/@uselodger/nigeria-locations)
 
-> Also available as a zero-dependency npm package for local/offline use: [`@uselodger/nigeria-locations`](./packages/nigeria-locations). Its npm page is the complete package reference: ESM, CJS, TypeScript types, subpath imports, data shapes, and examples.
+> Also available as a zero-dependency npm package for local/offline use: [`@uselodger/nigeria-locations`](./packages/nigeria-locations) and an offline MCP server for AI agents: [`@uselodger/nigeria-mcp`](./packages/nigeria-mcp).
+
+## Built for AI agents, LLMs & search engines
+
+Everything is machine-readable and keyless (open CORS, no rate limits):
+
+| Resource | URL |
+|---|---|
+| Typed OpenAPI 3.0.3 | [`/openapi.json`](https://nigeria.jamiuadewaleyusuf.com/openapi.json) |
+| LLM quick index | [`/llms.txt`](https://nigeria.jamiuadewaleyusuf.com/llms.txt) |
+| Full LLM reference | [`/llms-full.txt`](https://nigeria.jamiuadewaleyusuf.com/llms-full.txt) |
+| Runtime capability manifest | [`/api/v1/meta`](https://nigeria.jamiuadewaleyusuf.com/api/v1/meta) |
+| MCP tool manifest | [`/mcp.json`](https://nigeria.jamiuadewaleyusuf.com/mcp.json) |
+| Unified fuzzy search | [`/api/v1/search?q=agege`](https://nigeria.jamiuadewaleyusuf.com/api/v1/search?q=agege) |
+| Bulk datasets (JSON / NDJSON / CSV) | [`/datasets`](https://nigeria.jamiuadewaleyusuf.com/datasets) |
+| State-by-state HTML + JSON-LD | [`/states`](https://nigeria.jamiuadewaleyusuf.com/states) |
+| AI & search integration guide | [`docs/ai-agents/`](https://jdd-webmaster.github.io/geo-location/ai-agents/) |
+
+```bash
+# Offline MCP server for Claude / Cursor / ChatGPT / any MCP client
+npx -y @uselodger/nigeria-mcp
+
+# Bulk data for RAG, analytics, or offline apps
+curl -O https://nigeria.jamiuadewaleyusuf.com/datasets/nigeria.json
+curl -O https://nigeria.jamiuadewaleyusuf.com/datasets/lgas.csv
+```
 
 ---
 
@@ -163,7 +188,7 @@ Errors:
 
 **HTTP codes:** `200` Success · `404` Not found · `422` Validation error
 
-**Slug resolution:** All `{slug}` parameters accept the slug (`lagos`), the state name (`Lagos`), or the ISO code (`NG-LA`). Case-insensitive.
+**Slug resolution:** All `{slug}` parameters accept the slug (`lagos`), the state name (`Lagos`), a common alias (`Abuja`, `FCT`, `Akwa-Ibom`, `Cross-River`, `Federal Capital Territory`), or the ISO code (`NG-LA`). Case-insensitive.
 
 ---
 
@@ -663,6 +688,8 @@ curl -X POST https://nigeria.jamiuadewaleyusuf.com/api/v1/distance/matrix \
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
+| GET | `/meta` | Machine-readable capability, coverage, dataset & discovery manifest |
+| GET | `/search` | Unified alias-aware fuzzy search (`q`, `type`, `limit`) |
 | GET | `/countries` | All 250 countries (filters: `region`, `subregion`, `q`, `limit`) |
 | GET | `/countries/{code}` | Country by ISO2, ISO3, numeric code, or name |
 | GET | `/countries/{code}/states` | Global states/provinces for a country |

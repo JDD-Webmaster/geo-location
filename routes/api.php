@@ -2,10 +2,15 @@
 
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\GeoController;
+use App\Http\Controllers\MetaController;
 use App\Http\Controllers\RegionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
+
+    // Discovery & unified search
+    Route::get('/meta', MetaController::class);
+    Route::get('/search', [RegionController::class, 'search']);
 
     // Global countries and their states/provinces
     Route::get('/countries', [CountryController::class, 'countries']);

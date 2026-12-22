@@ -3,12 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nigeria Locations API + NPM Package — Free Geo-Data for Developers</title>
-    <meta name="description" content="Free, open API and npm package providing 36 Nigerian states + FCT, 764 LGAs, 250 global countries, coordinates, postal codes, geo zones, routing, geocoding, and proximity search.">
-    <meta name="keywords" content="Nigeria API, Nigerian states, LGA API, postal codes Nigeria, Nigerian locations, geolocation Nigeria, Nigerian maps, geocoding Nigeria, npm, @@uselodger/nigeria-locations">
+    <title>Nigeria Locations API &amp; SDK — 37 States, 764 LGAs, Postal Codes &amp; Geocoding (Free, No Key)</title>
+    <meta name="description" content="Free, open API, offline JS/TS SDK and MCP server for 36 Nigerian states + FCT, 764 LGAs, NIPOST postal codes, GPS coordinates, geo zones, 250 countries, geocoding, routing, and proximity search. No API key.">
+    <meta name="keywords" content="Nigeria API, Nigerian states, LGA API, list of LGAs in Nigeria, postal codes Nigeria, Nigerian locations, geolocation Nigeria, Nigerian maps, geocoding Nigeria, NIPOST postal code API, Nigeria states JSON, Nigeria locations npm, MCP server Nigeria, llms.txt, @@uselodger/nigeria-locations">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="author" content="Jamiu Adewale Yusuf">
     <link rel="canonical" href="https://nigeria.jamiuadewaleyusuf.com/">
+    <link rel="alternate" type="application/json" title="OpenAPI 3.0 specification" href="/openapi.json">
+    <link rel="alternate" type="text/plain" title="LLM documentation (llms.txt)" href="/llms.txt">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -35,79 +38,122 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <script type="application/ld+json">
-    {
-        "@@context": "https://schema.org",
-        "@@type": "WebSite",
-        "name": "Nigeria Locations API",
-        "url": "https://nigeria.jamiuadewaleyusuf.com",
-        "description": "Free, open API and npm package providing Nigerian states, LGAs, postal codes, coordinates, geo zones, global countries, geocoding, routing, and proximity search."
-    }
-    </script>
-    <script type="application/ld+json">
-    {
-        "@@context": "https://schema.org",
-        "@@type": "WebAPI",
-        "name": "Nigeria Locations API",
-        "description": "Free HTTP API for Nigerian states, LGAs, postal codes, coordinates, geo zones, global countries/states, geocoding, routing, and distance calculations. No API key, no registration, no rate limits.",
-        "url": "https://nigeria.jamiuadewaleyusuf.com/api/v1",
-        "documentation": "https://jdd-webmaster.github.io/geo-location/",
-        "termsOfService": "https://github.com/JDD-Webmaster/geo-location/blob/main/LICENSE",
-        "provider": {
-            "@@type": "Organization",
-            "name": "Nigeria Locations API",
-            "url": "https://nigeria.jamiuadewaleyusuf.com"
-        }
-    }
-    </script>
-    <script type="application/ld+json">
-    {
-        "@@context": "https://schema.org",
-        "@@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@@type": "Question",
-                "name": "Is this really free? No API key, no registration?",
-                "acceptedAnswer": {
-                    "@@type": "Answer",
-                    "text": "Yes, completely free and completely open. No registration, no API key, no rate limit headers to manage. Just make the request."
-                }
-            },
-            {
-                "@@type": "Question",
-                "name": "Is there a JavaScript/TypeScript package?",
-                "acceptedAnswer": {
-                    "@@type": "Answer",
-                    "text": "Yes. Install @@uselodger/nigeria-locations for offline states, LGAs, countries, postal codes, and geo helpers. Keep the hosted API for geocoding, road routing, and non-JS clients."
-                }
-            },
-            {
-                "@@type": "Question",
-                "name": "Where does the data come from?",
-                "acceptedAnswer": {
-                    "@@type": "Answer",
-                    "text": "State and LGA names come from the Nigerian Federal Government's official classification. Coordinates are centroid points from GeoNames and OpenStreetMap. Postal codes follow the official NIPOST 6-digit format. ISO codes are from ISO 3166-2:NG. Global countries/states come from the Countries States Cities Database under ODbL v1.0."
-                }
-            },
-            {
-                "@@type": "Question",
-                "name": "Can I self-host this for my team or company?",
-                "acceptedAnswer": {
-                    "@@type": "Answer",
-                    "text": "Absolutely. It is a standard Laravel 12 application. Clone the repo, run php artisan migrate && php artisan db:seed, and you have a private instance with no external dependencies."
-                }
-            },
-            {
-                "@@type": "Question",
-                "name": "What powers the geocoding and routing?",
-                "acceptedAnswer": {
-                    "@@type": "Answer",
-                    "text": "Geocoding uses Nominatim, the open-source geocoder built on OpenStreetMap data, no API key required. Routing uses OSRM (Open Source Routing Machine) on the public demo server. All external calls are cached and wrapped with local fallbacks."
-                }
-            }
-        ]
-    }
-    </script>
+    @php
+    $site = 'https://nigeria.jamiuadewaleyusuf.com';
+    $jsonLd = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Organization',
+                '@id' => $site . '/#organization',
+                'name' => 'Nigeria Locations API',
+                'url' => $site,
+                'logo' => $site . '/og-image.png',
+                'description' => 'Free, open Nigerian and global geographic data infrastructure built by Jamiu Adewale Yusuf.',
+                'founder' => ['@type' => 'Person', 'name' => 'Jamiu Adewale Yusuf', 'url' => 'https://jamiuadewaleyusuf.com'],
+                'sameAs' => [
+                    'https://github.com/JDD-Webmaster/geo-location',
+                    'https://www.npmjs.com/package/@uselodger/nigeria-locations',
+                    'https://jdd-webmaster.github.io/geo-location/',
+                ],
+            ],
+            [
+                '@type' => 'WebSite',
+                '@id' => $site . '/#website',
+                'name' => 'Nigeria Locations API',
+                'url' => $site,
+                'inLanguage' => 'en',
+                'publisher' => ['@id' => $site . '/#organization'],
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => [
+                        '@type' => 'EntryPoint',
+                        'urlTemplate' => $site . '/search?q={search_term_string}',
+                    ],
+                    'query-input' => 'required name=search_term_string',
+                ],
+            ],
+            [
+                '@type' => 'WebAPI',
+                '@id' => $site . '/#api',
+                'name' => 'Nigeria Locations API',
+                'description' => 'Free, keyless HTTP API for Nigerian states, LGAs, NIPOST postal codes, coordinates, geopolitical zones, global countries/states, geocoding, road routing, proximity search, and distance matrices.',
+                'url' => $site . '/api/v1',
+                'documentation' => 'https://jdd-webmaster.github.io/geo-location/',
+                'termsOfService' => 'https://github.com/JDD-Webmaster/geo-location/blob/main/LICENSE',
+                'provider' => ['@id' => $site . '/#organization'],
+            ],
+            [
+                '@type' => 'Dataset',
+                '@id' => $site . '/#dataset',
+                'name' => 'Nigerian States, LGAs and Global Administrative Location Dataset',
+                'description' => '37 Nigerian states + FCT, 764 LGAs with centroid coordinates and 6-digit NIPOST postal codes, 6 geopolitical zones, 250 global countries, and 5,084 global states/provinces.',
+                'url' => $site . '/states',
+                'distribution' => [
+                    ['@type' => 'DataDownload', 'encodingFormat' => 'application/json', 'contentUrl' => $site . '/datasets/nigeria.json'],
+                    ['@type' => 'DataDownload', 'encodingFormat' => 'text/csv', 'contentUrl' => $site . '/datasets/lgas.csv'],
+                    ['@type' => 'DataDownload', 'encodingFormat' => 'application/json', 'contentUrl' => $site . '/datasets/countries.json'],
+                ],
+                'license' => 'https://github.com/JDD-Webmaster/geo-location/blob/main/LICENSE',
+                'creator' => ['@id' => $site . '/#organization'],
+            ],
+            [
+                '@type' => 'SoftwareApplication',
+                '@id' => $site . '/#npm',
+                'name' => '@uselodger/nigeria-locations',
+                'applicationCategory' => 'DeveloperApplication',
+                'operatingSystem' => 'Cross-platform (Node.js 18+)',
+                'description' => 'Zero-dependency TypeScript/JavaScript SDK with offline Nigerian states, LGAs, postal codes, coordinates, 250 countries, 5,084 global states/provinces, and Haversine geo utilities.',
+                'url' => 'https://www.npmjs.com/package/@uselodger/nigeria-locations',
+                'downloadUrl' => 'npm install @uselodger/nigeria-locations',
+                'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'NGN'],
+                'author' => ['@id' => $site . '/#organization'],
+            ],
+            [
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $site],
+                ],
+            ],
+            [
+                '@type' => 'FAQPage',
+                'mainEntity' => [
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Is this really free? No API key, no registration?',
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes, completely free and completely open. No registration, no API key, no rate limit headers to manage. Just make the request.'],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Is there a JavaScript/TypeScript package?',
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. Install @uselodger/nigeria-locations for offline states, LGAs, countries, postal codes, and geo helpers. Keep the hosted API for geocoding, road routing, and non-JS clients.'],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Does this API work with AI agents, LLMs, and MCP?',
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. The API publishes llms.txt, llms-full.txt, a typed OpenAPI 3.0 spec at /openapi.json, a /api/v1/meta capability manifest, bulk /datasets downloads, and a zero-dependency MCP server package @uselodger/nigeria-mcp with 13 offline tools for AI assistants.'],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Where does the data come from?',
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => "State and LGA names come from the Nigerian Federal Government's official classification. Coordinates are centroid points from GeoNames and OpenStreetMap. Postal codes follow the official NIPOST 6-digit format. ISO codes are from ISO 3166-2:NG. Geopolitical zones are the Federal Government's standard 6-zone classification. Global countries/states come from Countries States Cities Database under ODbL v1.0."],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Can I self-host this for my team or company?',
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Absolutely. It is a standard Laravel 12 application. Clone the repo, run php artisan migrate && php artisan db:seed, and you have a private instance with no external dependencies.'],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'What powers the geocoding and routing?',
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Geocoding uses Nominatim, the open-source geocoder built on OpenStreetMap data, no API key required. Routing uses OSRM (Open Source Routing Machine) on the public demo server. All external calls are cached and wrapped with local fallbacks.'],
+                    ],
+                ],
+            ],
+        ],
+    ];
+    @endphp
+    <script type="application/ld+json">@json($jsonLd)</script>
 
     <style>
         /* ── RESET ── */
@@ -580,6 +626,39 @@
 @include('components.hero')
 
 @include('components.stats')
+
+@php
+    $statesFile = base_path('packages/nigeria-locations/src/data/states.json');
+    $lgasFile = base_path('packages/nigeria-locations/src/data/lgas.json');
+    $lgaCounts = file_exists($lgasFile)
+        ? collect(json_decode(file_get_contents($lgasFile), true))->countBy('state')
+        : collect();
+    $browseStates = file_exists($statesFile)
+        ? collect(json_decode(file_get_contents($statesFile), true))
+            ->map(fn ($s) => array_merge($s, ['lga_count' => $lgaCounts[$s['name']] ?? 0]))
+        : collect();
+@endphp
+<section class="alt-bg" id="browse-data">
+    <div class="section-inner">
+        <p class="section-eyebrow">Browse the data</p>
+        <h2 class="section-heading">Every Nigerian state, LGA and postal code — browsable and downloadable</h2>
+        <p class="section-sub">Explore state-by-state LGA tables with coordinates and NIPOST postal codes, or download the complete dataset as JSON, CSV or NDJSON. Built for developers, data analysts, search engines, and AI agents.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem">
+            <a href="/states" style="background:var(--black);color:var(--white);border-radius:100px;padding:.35rem .9rem;font-size:.82rem;text-decoration:none">All 37 states →</a>
+            <a href="/datasets" style="border:1px solid var(--border);border-radius:100px;padding:.35rem .9rem;font-size:.82rem;text-decoration:none">Bulk datasets</a>
+            <a href="/openapi.json" style="border:1px solid var(--border);border-radius:100px;padding:.35rem .9rem;font-size:.82rem;text-decoration:none">OpenAPI 3.0</a>
+            <a href="/llms.txt" style="border:1px solid var(--border);border-radius:100px;padding:.35rem .9rem;font-size:.82rem;text-decoration:none">llms.txt</a>
+            <a href="/mcp.json" style="border:1px solid var(--border);border-radius:100px;padding:.35rem .9rem;font-size:.82rem;text-decoration:none">MCP for AI agents</a>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:.45rem">
+            @foreach ($browseStates as $s)
+                <a href="/states/{{ $s['slug'] }}" style="border:1px solid var(--border);background:var(--white);border-radius:6px;padding:.3rem .7rem;font-size:.8rem;text-decoration:none;color:var(--text-muted)">{{ $s['name'] }} <span style="color:var(--text-light)">({{ $s['lga_count'] }})</span></a>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<hr class="divider">
 
 @include('components.problem')
 

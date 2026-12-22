@@ -1,0 +1,28 @@
+{
+  "name": "Nigeria Locations MCP",
+  "description": "Offline MCP server providing Nigerian states, LGAs, postal codes, coordinates, geopolitical zones, global countries/states, proximity, and distance tools for AI agents. Zero external dependencies.",
+  "version": "1.0.0",
+  "transport": "stdio",
+  "package": "@uselodger/nigeria-mcp",
+  "install": "npx -y @uselodger/nigeria-mcp",
+  "repository": "https://github.com/JDD-Webmaster/geo-location",
+  "documentation": "https://jdd-webmaster.github.io/geo-location/ai-agents/",
+  "llms_txt": "https://nigeria.jamiuadewaleyusuf.com/llms.txt",
+  "openapi": "https://nigeria.jamiuadewaleyusuf.com/openapi.json",
+  "authentication": "none",
+  "tools": [
+    "get_states",
+    "get_state",
+    "get_lgas",
+    "search_lgas",
+    "search_locations",
+    "lookup_postal_code",
+    "nearby_locations",
+    "get_geo_zones",
+    "get_countries",
+    "get_country",
+    "get_country_states",
+    "distance_between",
+    "validate_nigeria_coordinates"
+  ]
+}

@@ -6,6 +6,8 @@ use App\Http\Resources\LgaResource;
 use App\Http\Resources\StateResource;
 use App\Models\Lga;
 use App\Models\State;
+use App\Support\LocationNormalizer;
+use App\Support\LocationSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -133,6 +135,31 @@ class RegionController extends Controller
             LgaResource::collection($lgas),
             ['total' => $lgas->count(), 'query' => $request->q]
         );
+    }
+
+    /**
+     * GET /v1/search?q=agbado&type=all&limit=20
+     * Unified, alias-aware fuzzy search across states, LGAs, countries,
+     * and global states/provinces. Built for humans and AI agents.
+     */
+    public function search(Request $request): JsonResponse
+    {
+        $request->validate([
+            'q' => 'required|string|min:2|max:100',
+            'type' => 'nullable|in:all,state,lga,country,country_state',
+            'limit' => 'nullable|integer|min:1|max:50',
+        ]);
+
+        $type = $request->type ?? 'all';
+        $limit = (int) ($request->limit ?? 20);
+        $results = LocationSearch::run($request->q, $type, $limit);
+
+        return $this->success($results, [
+            'query' => $request->q,
+            'type' => $type,
+            'total' => count($results),
+            'limit' => $limit,
+        ]);
     }
 
     // -----------------------------------------------------------------------
@@ -309,13 +336,16 @@ class RegionController extends Controller
     // -----------------------------------------------------------------------
 
     /**
-     * Resolve a state by slug, name, or ISO code (case-insensitive).
+     * Resolve a state by slug, name, common alias, or ISO code (case-insensitive).
      */
     private function resolveState(string $identifier): ?State
     {
-        return State::where('slug', strtolower($identifier))
-            ->orWhere('name', $identifier)
-            ->orWhere('iso_code', strtoupper($identifier))
+        $key = LocationNormalizer::canonicalStateKey($identifier);
+        $iso = strtoupper(trim($identifier));
+
+        return State::where('slug', $key)
+            ->orWhereRaw('LOWER(name) = ?', [$key])
+            ->orWhere('iso_code', $iso)
             ->first();
     }
 

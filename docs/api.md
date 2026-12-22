@@ -13,7 +13,9 @@ For local/offline JavaScript usage, see the [`@uselodger/nigeria-locations` npm 
 
 Health check: `GET /states`
 
-No API key is required. All endpoints return JSON.
+No API key is required. All endpoints return JSON, with open CORS and no rate limit headers to manage.
+
+**Machine-readable specs:** [OpenAPI 3.0.3](https://nigeria.jamiuadewaleyusuf.com/openapi.json) · [llms.txt](https://nigeria.jamiuadewaleyusuf.com/llms.txt) · [llms-full.txt](https://nigeria.jamiuadewaleyusuf.com/llms-full.txt) · [MCP manifest](https://nigeria.jamiuadewaleyusuf.com/mcp.json) · [bulk datasets](https://nigeria.jamiuadewaleyusuf.com/datasets).
 
 ## Response envelope
 
@@ -42,6 +44,7 @@ HTTP codes: `200` success, `404` not found, `422` validation error.
 
 | Group | Endpoints | Description |
 |---|---|---|
+| Discovery & search | `/meta`, `/search` | Capability manifest + unified alias-aware fuzzy search |
 | Nigeria states | `/states`, `/states/{slug}`, `/states/{slug}/lgas`, `/states/{slug}/bounds` | Nigerian states, LGAs, map bounds |
 | Nigeria LGAs | `/lgas`, `/lgas/search`, `/lgas/{slug}/bounds`, `/lgas/{slug}/nearby-lgas` | LGA lists, fuzzy search, bounds, proximity |
 | Zones | `/geo-zones`, `/geo-zones/{zone}/states` | 6 geopolitical zones |
@@ -160,6 +163,25 @@ curl https://nigeria.jamiuadewaleyusuf.com/api/v1/countries/NG/states/AB
 curl https://nigeria.jamiuadewaleyusuf.com/api/v1/countries/NG/states/abia
 ```
 
+## Discovery & unified search
+
+### `GET /meta`
+
+Machine-readable manifest of coverage counts (37 states, 764 LGAs, 250 countries, 5,084 global states), endpoint list, dataset URLs, data sources, licenses, honest limitations, and AI/agent discovery links.
+
+### `GET /search?q=agbado&type=all&limit=20`
+
+Ranked fuzzy search across states, LGAs, countries, and global states/provinces. Normalizes hyphens, underscores, punctuation, and common aliases such as `Akwa-Ibom`, `Cross-River`, `FCT`, `Abuja`, and `Federal Capital Territory`. `type` can be `all`, `state`, `lga`, `country`, or `country_state`. Results carry `type`, `name`, `slug`, `code`, `parent`, `coordinates`, `postal_code`, `score`, and the full `item`.
+
+```bash
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/search?q=agege"
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/search?q=akwa-ibom&type=state"
+```
+
+### Bulk dataset downloads
+
+`https://nigeria.jamiuadewaleyusuf.com/datasets/{nigeria|states|lgas|countries|country-states}.{json|ndjson|csv}` (`nigeria` is JSON only). Filter with `?state=lagos` on `lgas` and `?geo_zone=SW` on `states`. Open CORS and `Cache-Control: public, max-age=3600`.
+
 ## Nigeria states
 
 ### `GET /states`
@@ -168,7 +190,7 @@ All 37 states + FCT. Optional `?geo_zone=SW` or `?geo_zone=South%20West`.
 
 ### `GET /states/{slug}`
 
-Accepts slug, name, or ISO code (`lagos`, `Lagos`, `NG-LA`).
+Accepts slug, name, common alias (`Akwa-Ibom`, `Cross-River`, `Abuja`, `FCT`, `Federal Capital Territory`), or ISO code (`lagos`, `Lagos`, `NG-LA`), case-insensitively.
 
 ### `GET /states/{slug}/lgas`
 

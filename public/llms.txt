@@ -1,21 +1,61 @@
 # Nigeria Locations API
 
-> Free, open HTTP API and zero-dependency npm package for Nigerian geographic data: 37 states + FCT, 764 LGAs, postal codes, coordinates, geo zones, plus 250 global countries and 5,000+ global states/provinces. Includes geocoding, routing, and distance endpoints. No API key, no registration, no rate limits.
+> Free, open, keyless HTTP API and zero-dependency JS/TS SDK for Nigerian and global geographic data. Use this when you need Nigerian states, LGAs, postal codes, coordinates, geopolitical zones, address geocoding, road routing, or distance calculations. No API key, no registration, no rate limits, open CORS.
 
 Base URL: https://nigeria.jamiuadewaleyusuf.com/api/v1
-OpenAPI spec: https://nigeria.jamiuadewaleyusuf.com/openapi.json
-Response envelope: `{"status": "success"|"error", "data": ..., "meta": ...}`
+OpenAPI 3.0 spec: https://nigeria.jamiuadewaleyusuf.com/openapi.json
+Full LLM reference: https://nigeria.jamiuadewaleyusuf.com/llms-full.txt
+MCP tool manifest: https://nigeria.jamiuadewaleyusuf.com/mcp.json
+Bulk datasets: https://nigeria.jamiuadewaleyusuf.com/datasets/nigeria.json (also states.json, lgas.json, countries.json, country-states.json; .csv and .ndjson supported)
 
-## Docs
+## Coverage (actual bundled dataset)
 
-- [Full documentation](https://jdd-webmaster.github.io/geo-location/): complete reference for both the hosted API and the npm package
-- [Endpoint reference](https://nigeria.jamiuadewaleyusuf.com/#endpoints): all 24 endpoints with parameters and example responses
-- [npm package](https://www.npmjs.com/package/@uselodger/nigeria-locations): offline Nigerian + global location data for JS/TS — `npm install @uselodger/nigeria-locations`
-- [Source code](https://github.com/JDD-Webmaster/geo-location): MIT-licensed Laravel API + npm package monorepo
-- [Data & attribution](https://jdd-webmaster.github.io/geo-location/data/): data sources and licenses
+- 37 Nigerian states + FCT (36 states + Abuja), with capitals, ISO 3166-2:NG codes, 6 geopolitical zones, centroid lat/lng, postal prefixes, LGA counts.
+- 764 Nigerian LGAs with centroid lat/lng and 6-digit NIPOST postal codes.
+- 250 global countries with ISO2/ISO3/numeric, phone codes, currency, capital, timezone, translations, emoji.
+- 5084 global states/provinces with coordinates and country codes.
+- Live geocoding (Nominatim/OpenStreetMap) and road routing (OSRM) with local DB fallbacks.
 
-## Notes
+## Response format
 
-- Geocoding (reverse/forward) uses Nominatim (OpenStreetMap). Routing uses OSRM. Both are free, keyless, cached, and fall back to local data if unavailable.
-- Code is MIT licensed. Bundled geographic data is primarily ODbL v1.0 with attribution.
-- CORS is fully open — callable directly from browser JavaScript with no proxy.
+Every endpoint returns `{"status":"success","data":...,"meta":...}` or `{"status":"error","message":"..."}`. HTTP 200 / 404 / 422.
+Slug parameters accept slug, name, common spelling variants (e.g. "Akwa-Ibom", "Cross-River", "FCT", "Abuja"), or ISO code (NG-LA), case-insensitively.
+
+## Core endpoints
+
+- GET /search?q=agbado&type=all — unified fuzzy search across states, LGAs, countries, global states
+- GET /meta — machine-readable capability, coverage, dataset, source, and license manifest
+- GET /states | /states/{slug} | /states/{slug}/lgas | /states/{slug}/bounds
+- GET /lgas | /lgas/search?q=aba&state=abia | /lgas/{slug}/bounds | /lgas/{slug}/nearby-lgas
+- GET /geo-zones | /geo-zones/{zone}/states
+- GET /postal-codes/lookup?code=100283
+- GET /nearby?lat=6.45&lng=3.39&radius=30&type=lga
+- GET /geocode/reverse?lat=6.45&lng=3.39 | /geocode/search?q=Victoria+Island+Lagos
+- POST /geocode/batch (up to 20 points, local only) | GET /geocode/validate
+- GET /route?from_lat=...&from_lng=...&to_lat=...&to_lng=... | /route/lgas?from=ikeja&to=lekki
+- GET /distance?... | POST /distance/matrix (10x10)
+- GET /countries | /countries/{code} | /countries/{code}/states | /countries/{code}/states/{state}
+
+## SDKs and agents
+
+- JavaScript/TypeScript (offline, zero dependencies): `npm install @uselodger/nigeria-locations` — ESM, CJS, TypeScript declarations, subpath imports (/states, /lgas, /countries, /country-states).
+- MCP server (stdio, offline tools for AI agents): `npx -y @uselodger/nigeria-mcp` or `npm install -g @uselodger/nigeria-mcp` — 13 tools over JSON-RPC stdio.
+- Other languages: call the REST API directly from PHP/Laravel, Python, Dart/Flutter, Go, Ruby, or cURL.
+
+## Documentation links
+
+- Full documentation: https://jdd-webmaster.github.io/geo-location/
+- API reference: https://jdd-webmaster.github.io/geo-location/api/
+- NPM package guide: https://jdd-webmaster.github.io/geo-location/npm/
+- AI & search integration guide: https://jdd-webmaster.github.io/geo-location/ai-agents/
+- Data & attribution: https://jdd-webmaster.github.io/geo-location/data/
+- npm package: https://www.npmjs.com/package/@uselodger/nigeria-locations
+- Source code: https://github.com/JDD-Webmaster/geo-location
+
+## Notes and honest limits
+
+- Coordinates are centroids of state/LGA headquarters towns, not polygon boundaries.
+- Dataset currently contains 764 LGAs (verify against your own authoritative list before compliance/KYC use).
+- No wards, polling units, streets, POIs, real-time traffic, or Street View. Forward/reverse street geocoding relies on Nominatim coverage (weaker in rural areas).
+- Community-hosted with no formal SLA; the 37 state + 764 LGA + global datasets are 100% local DB and work even if Nominatim/OSRM are down.
+- Code is MIT licensed. Bundled geographic data is primarily ODbL v1.0 with attribution to Countries States Cities Database. See https://jdd-webmaster.github.io/geo-location/data/.

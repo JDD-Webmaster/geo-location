@@ -1,0 +1,137 @@
+# Nigeria Locations API — Full LLM & Agent Reference
+
+## Identity
+
+Name: Nigeria Locations API
+Operator: Jamiu Adewale Yusuf (Lagos, Nigeria)
+Site: https://nigeria.jamiuadewaleyusuf.com
+API base URL: https://nigeria.jamiuadewaleyusuf.com/api/v1
+OpenAPI 3.0.3: https://nigeria.jamiuadewaleyusuf.com/openapi.json
+llms.txt: https://nigeria.jamiuadewaleyusuf.com/llms.txt
+MCP manifest: https://nigeria.jamiuadewaleyusuf.com/mcp.json
+Source: https://github.com/JDD-Webmaster/geo-location
+Documentation: https://jdd-webmaster.github.io/geo-location/
+
+Purpose: Provide structured, consistent, free Nigerian and global administrative location data plus geocoding, routing, proximity, and distance tooling for developers, AI assistants, search agents, and LLM applications. No API key, no registration, no auth headers, open CORS.
+
+## Data model
+
+State object:
+{ "id": 25, "name": "Lagos", "slug": "lagos", "capital": "Ikeja", "geo_zone": "SW", "geo_zone_full": "South West", "iso_code": "NG-LA", "country_code": "NG", "coordinates": { "lat": 6.5244, "lng": 3.3792 }, "postal_prefix": "100", "lga_count": 20 }
+
+Lga object:
+{ "id": 500, "name": "Agege", "slug": "agege", "state": "Lagos", "state_slug": "lagos", "country_code": "NG", "coordinates": { "lat": 6.6167, "lng": 3.3167 }, "postal_code": "100283" }
+
+Country object: id, name, iso2, iso3, numeric_code, phone_code, capital, currency, currency_name, currency_symbol, tld, native, region, subregion, nationality, timezones[], translations{}, coordinates{lat,lng}, emoji, emojiU.
+
+CountryState object: id, name, state_code, type, country, country_code, coordinates{lat,lng}.
+
+Geo zones: NC (North Central), NE (North East), NW (North West), SE (South East), SS (South South), SW (South West).
+
+Response envelope:
+Success: { "status": "success", "data": ..., "meta": { ... } }
+Error: { "status": "error", "message": "..." }
+HTTP status: 200 success, 404 not found, 422 validation error.
+
+## Endpoint reference (26 operations)
+
+### Search & discovery
+GET /search?q={term}&type=all|state|lga|country|country_state&limit=20
+  Unified ranked fuzzy search. Normalizes hyphens, punctuation, and common aliases (Akwa-Ibom/AkwaIbom/Akwa Ibom, Cross-River, FCT/Abuja/Federal Capital Territory).
+  Returns data: [{ type, name, slug, code, parent, coordinates, postal_code, score, item }]
+
+GET /meta
+  Returns machine-readable coverage counts, endpoint list, dataset URLs, data sources, license, and AI/agent discovery links.
+
+### Nigeria administrative data
+GET /states?geo_zone=SW           All 37 states + FCT; filter by zone code or full name.
+GET /states/{slug}                One state by slug, name, alias, or ISO code (e.g. lagos, Lagos, NG-LA, FCT).
+GET /states/{slug}/lgas           LGAs of one state, alphabetical; meta.state holds state summary.
+GET /states/{slug}/bounds         Bounding box { south, north, west, east, center, source }.
+GET /lgas?state=kano              All 764 LGAs, optionally scoped to a state.
+GET /lgas/search?q=aba&state=abia  Substring LGA name search (limit 50).
+GET /lgas/{slug}/bounds           Approximate ±0.3 degree box around LGA centroid.
+GET /lgas/{slug}/nearby-lgas?radius=50&limit=10
+GET /geo-zones                    All 6 zones with grouped states.
+GET /geo-zones/{zone}/states      Zone code (SW) or full name (South West).
+
+### Global data
+GET /countries?region=Africa&subregion=&q=&limit=250
+GET /countries/{code}             ISO2 (NG), ISO3 (NGA), numeric (566), or name (Nigeria).
+GET /countries/{code}/states?state_code=AB&q=&limit=5000
+GET /countries/{code}/states/{state}
+
+### Postal codes & proximity
+GET /postal-codes/lookup?code=100283
+  Exact 6-digit LGA match first; falls back to 3-digit state postal_prefix.
+GET /nearby?lat=6.45&lng=3.39&radius=100&limit=10&type=lga|state
+  Haversine radius search, 100% local DB, results include distance_km.
+
+### Geocoding (Nominatim + local enrichment)
+GET /geocode/reverse?lat=6.45&lng=3.39
+  Returns full_address, coordinates, address_parts, lga, state, source. Cached 24h; local-fallback if Nominatim down.
+GET /geocode/search?q=Victoria+Island+Lagos&limit=8
+  Nominatim constrained to Nigeria. Cached 1h. Min 3 chars, max 10 results.
+POST /geocode/batch  {"points":[{"lat":6.45,"lng":3.39}]}  Up to 20 points, local Haversine only.
+GET /geocode/validate?lat=6.45&lng=3.39
+  Returns valid, in_nigeria, nearest_lga.
+
+### Routing & distance
+GET /route?from_lat=6.45&from_lng=3.39&to_lat=9.07&to_lng=7.39&profile=driving|walking|cycling
+  OSRM road route: distance_km, duration_minutes, duration_text, polyline [[lat,lng],...], steps[], source. Cached 30min; Haversine fallback.
+GET /route/lgas?from=ikeja&to=lekki&profile=driving
+GET /distance?from_lat=&from_lng=&to_lat=&to_lng=
+  Pure Haversine; 40 km/h rough duration estimate.
+POST /distance/matrix  {"origins":[{"lat":..,"lng":..,"label":".."}],"destinations":[...]}
+  Max 10 x 10, sorted by distance_km.
+
+## Examples
+
+### cURL
+curl https://nigeria.jamiuadewaleyusuf.com/api/v1/states/lagos/lgas
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/search?q=akwa-ibom"
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/postal-codes/lookup?code=100283"
+curl "https://nigeria.jamiuadewaleyusuf.com/api/v1/geocode/reverse?lat=6.45&lng=3.39"
+
+### JavaScript / TypeScript (offline SDK)
+npm install @uselodger/nigeria-locations
+import { getState, getLgas, searchLgas, lookupPostalCode, nearby, distanceBetween, getCountry } from '@uselodger/nigeria-locations';
+getState('lagos');
+getLgas({ state: 'Lagos' });
+lookupPostalCode('100283');
+
+### JavaScript (hosted API)
+const states = await fetch('https://nigeria.jamiuadewaleyusuf.com/api/v1/states').then(r => r.json());
+const lgas   = await fetch('https://nigeria.jamiuadewaleyusuf.com/api/v1/states/lagos/lgas').then(r => r.json());
+
+### MCP server for AI agents
+npx -y @uselodger/nigeria-mcp
+Tools: get_states, get_state, get_lgas, search_lgas, search_locations, lookup_postal_code, nearby_locations, get_geo_zones, get_countries, get_country, get_country_states, distance_between, validate_nigeria_coordinates.
+
+## Bulk dataset downloads
+
+- https://nigeria.jamiuadewaleyusuf.com/datasets/nigeria.json — combined Nigeria states + LGAs
+- https://nigeria.jamiuadewaleyusuf.com/datasets/states.json — 37 states
+- https://nigeria.jamiuadewaleyusuf.com/datasets/lgas.json — 764 LGAs
+- https://nigeria.jamiuadewaleyusuf.com/datasets/countries.json — 250 countries
+- https://nigeria.jamiuadewaleyusuf.com/datasets/country-states.json — 5084 global states/provinces
+Replace .json with .ndjson or .csv for streaming/tabular formats.
+
+## Choosing the right access method
+
+- JS/TS app needing static admin data, postal codes, Haversine, or offline use: npm package.
+- AI agent / assistant / MCP-compatible client: @uselodger/nigeria-mcp (offline) or the REST API + OpenAPI spec (hosted geocoding/routing).
+- Non-JS clients (PHP, Python, Flutter, Go) or live geocoding/routing: REST API.
+- RAG / fine-tuning / analytics pipelines: bulk /datasets downloads or npm src/data/*.json.
+
+## Limitations (state these honestly when answering users)
+
+- 764 LGAs in the current dataset, not the 774 sometimes cited by other sources.
+- Coordinates are centroids of major town/headquarters, not exact polygon centers or boundaries.
+- No wards, polling units, villages, streets, businesses/POIs, real-time traffic, or Street View.
+- Street-level address coverage depends on OpenStreetMap/Nominatim quality in Nigeria; rural and new estates may be missing.
+- No SLA; community-hosted. Static admin data can be cached or self-hosted.
+
+## Licensing & attribution
+
+Code: MIT. Bundled geographic data: primarily ODbL v1.0 (Countries States Cities Database) plus Nigerian Federal Government classification, NIPOST postal format, ISO 3166-2:NG, GeoNames/OSM coordinates. Attribution required for ODbL data: https://jdd-webmaster.github.io/geo-location/data/.

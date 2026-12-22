@@ -9,8 +9,9 @@ permalink: /
 
 Public documentation for:
 
-- **Nigeria Locations API** — a free Laravel HTTP API for Nigerian geo-data, geocoding, routing, distance, and now global countries/states.
+- **Nigeria Locations API** — a free Laravel HTTP API for Nigerian geo-data, geocoding, routing, distance, and global countries/states.
 - **`@uselodger/nigeria-locations`** — a zero-dependency npm package for local/offline states, LGAs, countries, postal codes, and geo utilities.
+- **`@uselodger/nigeria-mcp`** — an offline MCP server with 13 tools for AI agents and LLM clients.
 
 Live API and project site: <https://nigeria.jamiuadewaleyusuf.com>
 
@@ -24,8 +25,10 @@ Monorepo: <https://github.com/JDD-Webmaster/geo-location>
 
 | I want to… | Go to |
 |---|---|
+| Connect an AI agent, LLM, or search crawler | [AI & search integration guide](/geo-location/ai-agents/) · [llms.txt](https://nigeria.jamiuadewaleyusuf.com/llms.txt) · [MCP manifest](https://nigeria.jamiuadewaleyusuf.com/mcp.json) |
 | Install and use the npm package | [npm package README](https://www.npmjs.com/package/@uselodger/nigeria-locations) or [usage guide](/geo-location/npm/) |
-| Call the hosted HTTP API | [Live endpoint reference](https://nigeria.jamiuadewaleyusuf.com/#endpoints) or [API docs](/geo-location/api/) |
+| Call the hosted HTTP API | [Live endpoint reference](https://nigeria.jamiuadewaleyusuf.com/#endpoints) or [API docs](/geo-location/api/) · [OpenAPI 3.0](https://nigeria.jamiuadewaleyusuf.com/openapi.json) |
+| Download bulk datasets | [Dataset catalog](https://nigeria.jamiuadewaleyusuf.com/datasets) or [all 37 states](https://nigeria.jamiuadewaleyusuf.com/states) |
 | Publish a new npm version | [NPM deployment guide](/geo-location/deployment/) |
 | Understand data coverage and licenses | [Data & attribution](/geo-location/data/) |
 
@@ -39,6 +42,15 @@ Monorepo: <https://github.com/JDD-Webmaster/geo-location>
 
 ```bash
 npm install @uselodger/nigeria-locations
+```
+
+### Use the MCP server when
+
+- You are wiring Claude, ChatGPT, Cursor, Windsurf, Cline, or another MCP-compatible agent.
+- You want 13 offline tools with no HTTP requests or API keys.
+
+```bash
+npx -y @uselodger/nigeria-mcp
 ```
 
 ### Use the hosted API when
